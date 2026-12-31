@@ -1,9 +1,9 @@
-const CACHE_NAME = 'tuginoma-v2';
+const CACHE_NAME = 'tuginoma-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './TuginoMA.css',
-  './TuginoMA.js',
+  './TuginoMA.css?v=20270101',
+  './TuginoMA.js?v=20270101',
   './uruu_logo.png',
   './manifest.json',
   './icon-192.png',
@@ -12,7 +12,15 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        CORE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'no-cache' }))
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      )
+    )
   );
 });
 
@@ -41,8 +49,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isCodeAsset =
+    event.request.mode === 'navigate' ||
+    /\.(html|js|css|json)$/i.test(url.pathname) ||
+    url.pathname.endsWith('/');
+
   event.respondWith(
-    fetch(event.request)
+    fetch(isCodeAsset ? new Request(event.request, { cache: 'no-cache' }) : event.request)
       .then((response) => {
         if (response && response.status === 200) {
           const copy = response.clone();
