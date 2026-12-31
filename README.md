@@ -3,7 +3,7 @@
 墨色と金継ぎの静かな空間で、お気に入りの画像をジグソーパズルにして遊べる和モダン Web アプリです。  
 ビルドツールや外部ライブラリを使わず、完全オフライン・PWA（Android / iPad のホーム画面アプリ化）に対応しています。
 
-> **プレイURL**: `https://<ユーザー名>.github.io/TuginoMA/`
+> **プレイURL**: `[https://<ユーザー名>.github.io/TuginoMA/](https://uruucreater.github.io/TuginoMA/)`
 
 ---
 
