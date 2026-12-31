@@ -166,17 +166,43 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
-  padding: 10px 16px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
   background-color: var(--bg-panel);
   border-bottom: 1px solid rgba(226, 190, 114, 0.22);
   z-index: 10;
   flex-shrink: 0;
 }
 
+.panel-collapsible {
+  display: contents;
+}
+
 .panel-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
+}
+
+.brand-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-header-actions {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-quick-status {
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  white-space: nowrap;
 }
 
 .brand-emblem {
@@ -352,6 +378,8 @@ body {
 .bgm-chip {
   gap: 8px;
   cursor: default;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .bgm-toggle-label {
@@ -1655,10 +1683,10 @@ body {
   border-radius: 999px;
 }
 
-/* レスポンシブ調整 */
+/* レスポンシブ調整（タブレット・スマホで見切れ防止） */
 @media (max-width: 900px) {
   .control-panel {
-    padding: 8px 10px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
     gap: 8px;
   }
 
@@ -1667,6 +1695,97 @@ body {
   }
 
   .app-title {
-    font-size: 0.95rem;
+    font-size: 0.98rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .control-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+  }
+
+  .brand-group {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .mobile-header-actions {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .panel-collapsible {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(226, 190, 114, 0.18);
+    max-height: 62dvh;
+    overflow-y: auto;
+  }
+
+  .control-panel.is-menu-open .panel-collapsible {
+    display: flex;
+  }
+
+  .panel-collapsible .panel-group {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .panel-collapsible .btn {
+    padding: 5px 10px;
+    font-size: 0.8rem;
+  }
+
+  .panel-collapsible .toggle-chip {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+
+  .panel-collapsible .bgm-chip {
+    border-radius: 12px;
+    padding: 5px 9px;
+  }
+
+  .panel-collapsible .status-badge {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+
+  .play-tools {
+    left: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .zoom-controls {
+    right: 10px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .rotation-tip {
+    display: none;
+  }
+
+  .settings-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .gallery-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gallery-header-actions {
+    justify-content: flex-start;
   }
 }

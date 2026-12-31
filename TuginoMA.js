@@ -3,6 +3,9 @@
 
   // DOM要素の取得
   const appContainer = document.querySelector('.app-container');
+  const controlPanel = document.getElementById('controlPanel');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileQuickStatus = document.getElementById('mobileQuickStatus');
   const canvasWrapper = document.getElementById('canvasWrapper');
   const canvas = document.getElementById('puzzleCanvas');
   const ctx = canvas.getContext('2d');
@@ -1700,6 +1703,7 @@
   }
 
   function openAchievements() {
+    setMobileMenuOpen(false);
     updateAchievementsUi();
     achievementsOverlay.classList.remove('hidden');
   }
@@ -1800,6 +1804,25 @@
     levelBadge.title = `Lv.${level}（${getRankTitleForLevel(level)}） / 次のレベルまであと ${needed - exp} EXP（累計 ${totalExp} EXP）`;
     syncUnlocksUi();
     updateSettingsUi();
+    updateMobileQuickStatus();
+  }
+
+  function updateMobileQuickStatus() {
+    if (!mobileQuickStatus) return;
+    if (state.image && state.pieces.length > 0) {
+      const lockedCount = state.pieces.filter((p) => p.locked).length;
+      mobileQuickStatus.textContent = `${lockedCount}/${state.pieces.length} · ${formatTime(state.timer.elapsedSec)}`;
+    } else {
+      mobileQuickStatus.textContent = `Lv.${state.profile.level}`;
+    }
+  }
+
+  function setMobileMenuOpen(isOpen) {
+    if (!controlPanel || !mobileMenuBtn) return;
+    controlPanel.classList.toggle('is-menu-open', isOpen);
+    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+    mobileMenuBtn.textContent = isOpen ? '閉じる ▴' : 'メニュー ▾';
+    requestAnimationFrame(resizeCanvas);
   }
 
   /**
@@ -2076,6 +2099,7 @@
     state.timer.intervalId = setInterval(() => {
       state.timer.elapsedSec = Math.floor((Date.now() - state.timer.startTime) / 1000);
       timerText.textContent = formatTime(state.timer.elapsedSec);
+      updateMobileQuickStatus();
     }, 500);
   }
 
@@ -2083,6 +2107,7 @@
     const total = state.pieces.length;
     const lockedCount = state.pieces.filter((p) => p.locked).length;
     progressText.textContent = `${lockedCount} / ${total}`;
+    updateMobileQuickStatus();
   }
 
   // =========================================================================
@@ -2460,6 +2485,7 @@
         };
 
     resetView();
+    setMobileMenuOpen(false);
     clearOverlay.classList.add('hidden');
     levelUpOverlay.classList.add('hidden');
     emptyOverlay.classList.add('hidden');
@@ -3917,6 +3943,7 @@
   }
 
   function openSettings() {
+    setMobileMenuOpen(false);
     updateSettingsUi();
     settingsOverlay.classList.remove('hidden');
   }
@@ -3991,6 +4018,7 @@
     playTools.classList.add('hidden');
     updateDifficultyBadge();
     updateResumeButtonUi();
+    updateMobileQuickStatus();
     resetView();
     requestRender();
   }
@@ -4162,6 +4190,7 @@
   }
 
   function openGallery() {
+    setMobileMenuOpen(false);
     renderGallery();
     galleryOverlay.classList.remove('hidden');
   }
@@ -4916,6 +4945,9 @@
   // =========================================================================
   selectImageBtn.addEventListener('click', () => imageInput.click());
   emptySelectBtn.addEventListener('click', () => imageInput.click());
+  mobileMenuBtn.addEventListener('click', () => {
+    setMobileMenuOpen(!controlPanel.classList.contains('is-menu-open'));
+  });
   openGalleryBtn.addEventListener('click', openGallery);
   emptyGalleryBtn.addEventListener('click', openGallery);
   importSaveBtn.addEventListener('click', () => importSaveInput.click());
