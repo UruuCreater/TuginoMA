@@ -13,20 +13,27 @@
   const imageInput = document.getElementById('imageInput');
   const selectImageBtn = document.getElementById('selectImageBtn');
   const openGalleryBtn = document.getElementById('openGalleryBtn');
+  const randomChallengeBtn = document.getElementById('randomChallengeBtn');
   const savedCountBadge = document.getElementById('savedCountBadge');
   const emptySelectBtn = document.getElementById('emptySelectBtn');
   const emptyGalleryBtn = document.getElementById('emptyGalleryBtn');
+  const emptyRandomBtn = document.getElementById('emptyRandomBtn');
   const resumeSessionBtn = document.getElementById('resumeSessionBtn');
   const sampleGrid = document.getElementById('sampleGrid');
   const presetSelect = document.getElementById('presetSelect');
   const rowsInput = document.getElementById('rowsInput');
   const colsInput = document.getElementById('colsInput');
+  const shapeSelect = document.getElementById('shapeSelect');
   const startBtn = document.getElementById('startBtn');
+  const guideChip = document.getElementById('guideChip');
   const guideToggle = document.getElementById('guideToggle');
+  const guideOpacity = document.getElementById('guideOpacity');
   const edgeOnlyToggle = document.getElementById('edgeOnlyToggle');
   const outlineToggle = document.getElementById('outlineToggle');
   const rotationToggle = document.getElementById('rotationToggle');
+  const soundChip = document.getElementById('soundChip');
   const soundToggle = document.getElementById('soundToggle');
+  const soundVolume = document.getElementById('soundVolume');
   const bgmChip = document.getElementById('bgmChip');
   const bgmToggle = document.getElementById('bgmToggle');
   const bgmTrackSelect = document.getElementById('bgmTrackSelect');
@@ -50,6 +57,10 @@
   const clearLevelLabel = document.getElementById('clearLevelLabel');
   const clearExpFill = document.getElementById('clearExpFill');
   const clearExpProgress = document.getElementById('clearExpProgress');
+  const clearBonusTags = document.getElementById('clearBonusTags');
+  const clearViewerBtn = document.getElementById('clearViewerBtn');
+  const replayTimelapseBtn = document.getElementById('replayTimelapseBtn');
+  const shareImageBtn = document.getElementById('shareImageBtn');
   const levelUpOverlay = document.getElementById('levelUpOverlay');
   const levelUpParticles = document.getElementById('levelUpParticles');
   const levelUpPrev = document.getElementById('levelUpPrev');
@@ -58,6 +69,33 @@
   const levelUpSub = document.getElementById('levelUpSub');
   const levelUpUnlocks = document.getElementById('levelUpUnlocks');
   const closeLevelUpBtn = document.getElementById('closeLevelUpBtn');
+  const openStatsBtn = document.getElementById('openStatsBtn');
+  const statsOverlay = document.getElementById('statsOverlay');
+  const statsSubtitle = document.getElementById('statsSubtitle');
+  const statsKpiGrid = document.getElementById('statsKpiGrid');
+  const statsShapeBars = document.getElementById('statsShapeBars');
+  const statsStyleGrid = document.getElementById('statsStyleGrid');
+  const closeStatsBtn = document.getElementById('closeStatsBtn');
+  const viewerOverlay = document.getElementById('viewerOverlay');
+  const viewerArtTitle = document.getElementById('viewerArtTitle');
+  const viewerArtMeta = document.getElementById('viewerArtMeta');
+  const viewerSaveFramedBtn = document.getElementById('viewerSaveFramedBtn');
+  const closeViewerBtn = document.getElementById('closeViewerBtn');
+  const viewerFrame = document.getElementById('viewerFrame');
+  const viewerImg = document.getElementById('viewerImg');
+  const viewerFrameBar = document.getElementById('viewerFrameBar');
+  const confirmOverlay = document.getElementById('confirmOverlay');
+  const confirmCard = document.getElementById('confirmCard');
+  const confirmTitle = document.getElementById('confirmTitle');
+  const confirmMessage = document.getElementById('confirmMessage');
+  const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+  const confirmOkBtn = document.getElementById('confirmOkBtn');
+  const appToast = document.getElementById('appToast');
+  const appToastIcon = document.getElementById('appToastIcon');
+  const appToastText = document.getElementById('appToastText');
+  const pwaUpdateBanner = document.getElementById('pwaUpdateBanner');
+  const pwaUpdateNowBtn = document.getElementById('pwaUpdateNowBtn');
+  const pwaUpdateDismissBtn = document.getElementById('pwaUpdateDismissBtn');
   const openAchievementsBtn = document.getElementById('openAchievementsBtn');
   const achievementCountBadge = document.getElementById('achievementCountBadge');
   const achievementsOverlay = document.getElementById('achievementsOverlay');
@@ -75,19 +113,59 @@
   const previewSnapSoundBtn = document.getElementById('previewSnapSoundBtn');
   const rotateSoundSelect = document.getElementById('rotateSoundSelect');
   const previewRotateSoundBtn = document.getElementById('previewRotateSoundBtn');
+  const settingsSoundVolume = document.getElementById('settingsSoundVolume');
+  const settingsSfxVolMeta = document.getElementById('settingsSfxVolMeta');
   const playTools = document.getElementById('playTools');
+  const undoBtn = document.getElementById('undoBtn');
   const arrangeBtn = document.getElementById('arrangeBtn');
+  const colorSortBtn = document.getElementById('colorSortBtn');
+  const trayToggleBtn = document.getElementById('trayToggleBtn');
   const hintBtn = document.getElementById('hintBtn');
+  const previewToggleBtn = document.getElementById('previewToggleBtn');
+  const rotateSelectedBtn = document.getElementById('rotateSelectedBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const focusModeBtn = document.getElementById('focusModeBtn');
   const rotationHintPill = document.getElementById('rotationHintPill');
+  const focusMiniBar = document.getElementById('focusMiniBar');
+  const focusMiniStatus = document.getElementById('focusMiniStatus');
+  const exitFocusBtn = document.getElementById('exitFocusBtn');
+  const previewFloating = document.getElementById('previewFloating');
+  const previewFloatingImg = document.getElementById('previewFloatingImg');
+  const closePreviewBtn = document.getElementById('closePreviewBtn');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const pauseStatsText = document.getElementById('pauseStatsText');
+  const resumePauseBtn = document.getElementById('resumePauseBtn');
+  const timelapseBanner = document.getElementById('timelapseBanner');
+  const timelapseStatusText = document.getElementById('timelapseStatusText');
+  const stopTimelapseBtn = document.getElementById('stopTimelapseBtn');
+  const pieceTray = document.getElementById('pieceTray');
+  const pieceTrayList = document.getElementById('pieceTrayList');
+  const trayCountText = document.getElementById('trayCountText');
+  const closeTrayBtn = document.getElementById('closeTrayBtn');
+  const dailyChallengeCard = document.getElementById('dailyChallengeCard');
+  const dailyThumb = document.getElementById('dailyThumb');
+  const dailyStreakBadge = document.getElementById('dailyStreakBadge');
+  const dailyTitleText = document.getElementById('dailyTitleText');
+  const dailyCondText = document.getElementById('dailyCondText');
+  const startDailyBtn = document.getElementById('startDailyBtn');
+  const cropOverlay = document.getElementById('cropOverlay');
+  const cropCanvas = document.getElementById('cropCanvas');
+  const cropRatios = document.getElementById('cropRatios');
+  const cropSizeMeta = document.getElementById('cropSizeMeta');
+  const cancelCropBtn = document.getElementById('cancelCropBtn');
+  const cropUseOriginalBtn = document.getElementById('cropUseOriginalBtn');
+  const cropApplyBtn = document.getElementById('cropApplyBtn');
   const replayBtn = document.getElementById('replayBtn');
   const closeClearBtn = document.getElementById('closeClearBtn');
   const clearSelectImageBtn = document.getElementById('clearSelectImageBtn');
   const clearOpenGalleryBtn = document.getElementById('clearOpenGalleryBtn');
   const galleryOverlay = document.getElementById('galleryOverlay');
   const galleryList = document.getElementById('galleryList');
+  const gallerySearchInput = document.getElementById('gallerySearchInput');
+  const galleryFavOnlyBtn = document.getElementById('galleryFavOnlyBtn');
+  const gallerySortSelect = document.getElementById('gallerySortSelect');
+  const galleryToSettingsBtn = document.getElementById('galleryToSettingsBtn');
   const importSaveInput = document.getElementById('importSaveInput');
-  const importSaveBtn = document.getElementById('importSaveBtn');
-  const exportSaveBtn = document.getElementById('exportSaveBtn');
   const closeGalleryBtn = document.getElementById('closeGalleryBtn');
   const openSettingsBtn = document.getElementById('openSettingsBtn');
   const settingsOverlay = document.getElementById('settingsOverlay');
@@ -131,10 +209,28 @@
       goldSnapEffect: true,
       snapSound: 'classic',
       rotateSound: 'tick',
-      achievements: []
+      soundVolume: 0.8,
+      guideOpacity: 0.24,
+      dailyStreak: 0,
+      lastDailyDate: '',
+      achievements: [],
+      stats: {
+        totalPlaySec: 0,
+        fastestClearSec: null,
+        fastestClearMeta: '',
+        maxPiecesCleared: 0,
+        bestDailyStreak: 0,
+        shapeClears: { jigsaw: 0, square: 0, hex: 0, kintsugi: 0 },
+        rotationClears: 0,
+        noGuideClears: 0,
+        noHintClears: 0,
+        dailyClears: 0
+      }
     },
     rows: 4,
     cols: 4,
+    shapeType: 'jigsaw',
+    shapeSeed: 1,
     hEdges: [],
     vEdges: [],
     canvasWidth: 0,
@@ -148,14 +244,41 @@
     pieces: [], // 描画順（末尾が最前面）
     pieceByGrid: [], // [row][col] -> piece の参照用2次元配列
     showGuide: true,
+    guideOpacity: 0.24,
     edgeOnly: false,
     emphasizeOutline: false,
-    rotationMode: false,
+    rotationMode: true,
     soundEnabled: true,
+    soundVolume: 0.8,
     bgmEnabled: true,
     bgmTrackId: 'lofi',
     bgmVolume: 0.5,
     isCleared: false,
+    isPaused: false,
+    focusMode: false,
+    previewPinned: false,
+    previewPeek: false,
+    trayOpen: false,
+    trayFilter: 'all',
+    selectedGroupId: null,
+    activeDaily: null,
+    lastClearSummary: null,
+    placementHistory: [],
+    undoStack: [],
+    countedLockedIds: new Set(),
+    galleryFilter: {
+      query: '',
+      favOnly: false,
+      sort: 'recent'
+    },
+    viewer: {
+      open: false,
+      title: '',
+      imageUrl: '',
+      meta: '',
+      frame: 'urushi'
+    },
+    timelapse: null,
     // プレイ中の実績判定用フラグ
     sessionStats: {
       usedGuide: false,
@@ -175,7 +298,8 @@
       startScreenY: 0,
       moved: false,
       lastX: 0,
-      lastY: 0
+      lastY: 0,
+      startSnapshot: null
     },
     // パズル領域の拡大縮小・パン状態
     view: {
@@ -198,6 +322,7 @@
     },
     // Web Audio API
     audioCtx: null,
+    sfxGain: null,
     bgm: {
       isPlaying: false,
       schedulerId: null,
@@ -233,12 +358,42 @@
     return state.audioCtx;
   }
 
+  function getSfxDestination(audioCtx) {
+    if (!state.sfxGain) {
+      state.sfxGain = audioCtx.createGain();
+      state.sfxGain.gain.setValueAtTime(Math.max(0.0001, state.soundVolume), audioCtx.currentTime);
+      state.sfxGain.connect(audioCtx.destination);
+    }
+    return state.sfxGain;
+  }
+
+  function updateSfxGain() {
+    if (state.audioCtx && state.sfxGain) {
+      state.sfxGain.gain.setTargetAtTime(Math.max(0.0001, state.soundVolume), state.audioCtx.currentTime, 0.02);
+    }
+  }
+
+  function syncSoundUi() {
+    const pct = Math.round(state.soundVolume * 100);
+    if (soundVolume) soundVolume.value = String(pct);
+    if (settingsSoundVolume) settingsSoundVolume.value = String(pct);
+    if (settingsSfxVolMeta) settingsSfxVolMeta.textContent = `現在: ${pct}%`;
+    if (soundChip) soundChip.classList.toggle('is-muted', !state.soundEnabled || state.soundVolume === 0);
+  }
+
+  function syncGuideUi() {
+    const pct = Math.round(state.guideOpacity * 100);
+    if (guideOpacity) guideOpacity.value = String(pct);
+    if (guideChip) guideChip.classList.toggle('is-muted', !state.showGuide);
+  }
+
   // ピース配置（吸着・ロック）時の効果音を生成して再生
   function playSnapSound(isLock, forcePreview = false) {
-    if (!forcePreview && !state.soundEnabled) return;
+    if (!forcePreview && (!state.soundEnabled || state.soundVolume <= 0)) return;
     const audioCtx = ensureAudioContext();
     if (!audioCtx) return;
 
+    const sfxOut = getSfxDestination(audioCtx);
     const now = audioCtx.currentTime;
     const soundType = state.profile.snapSound || 'classic';
 
@@ -253,7 +408,7 @@
       bodyGain.gain.linearRampToValueAtTime(0.24, now + 0.004);
       bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
       body.connect(bodyGain);
-      bodyGain.connect(audioCtx.destination);
+      bodyGain.connect(sfxOut);
       body.start(now);
       body.stop(now + 0.09);
 
@@ -266,7 +421,7 @@
       tapGain.gain.linearRampToValueAtTime(0.14, now + 0.002);
       tapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
       tap.connect(tapGain);
-      tapGain.connect(audioCtx.destination);
+      tapGain.connect(sfxOut);
       tap.start(now);
       tap.stop(now + 0.032);
       return;
@@ -285,7 +440,7 @@
         gain.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.075, t + 0.006);
         gain.gain.exponentialRampToValueAtTime(0.001, t + (idx === 0 ? 0.28 : 0.2));
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(sfxOut);
         osc.start(t);
         osc.stop(t + 0.3);
       });
@@ -308,7 +463,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
       osc.start(now);
       osc.stop(now + 0.26);
       return;
@@ -325,7 +480,7 @@
       gain.gain.linearRampToValueAtTime(0.19, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
       osc.start(now);
       osc.stop(now + 0.13);
       return;
@@ -346,17 +501,18 @@
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
 
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(sfxOut);
     osc.start(now);
     osc.stop(now + 0.09);
   }
 
   // ピース回転時の効果音を生成して再生
   function playRotateSound(forcePreview = false) {
-    if (!forcePreview && !state.soundEnabled) return;
+    if (!forcePreview && (!state.soundEnabled || state.soundVolume <= 0)) return;
     const audioCtx = ensureAudioContext();
     if (!audioCtx) return;
 
+    const sfxOut = getSfxDestination(audioCtx);
     const now = audioCtx.currentTime;
     const soundType = state.profile.rotateSound || 'tick';
 
@@ -371,7 +527,7 @@
       gain.gain.linearRampToValueAtTime(0.17, now + 0.003);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
       osc.start(now);
       osc.stop(now + 0.05);
       return;
@@ -395,7 +551,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
       src.connect(filter);
       filter.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
       src.start(now);
       src.stop(now + 0.085);
       return;
@@ -411,7 +567,7 @@
       gain.gain.linearRampToValueAtTime(0.12, now + 0.005);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
       osc.start(now);
       osc.stop(now + 0.15);
       return;
@@ -428,7 +584,7 @@
       gain.gain.linearRampToValueAtTime(0.16, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
       osc.start(now);
       osc.stop(now + 0.075);
       return;
@@ -444,19 +600,20 @@
     gain.gain.linearRampToValueAtTime(0.14, now + 0.004);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(sfxOut);
     osc.start(now);
     osc.stop(now + 0.055);
   }
 
   // パズル完成時のファンファーレを生成して再生
   function playClearFanfare() {
-    if (!state.soundEnabled) return;
+    if (!state.soundEnabled || state.soundVolume <= 0) return;
     const audioCtx = ensureAudioContext();
     if (!audioCtx) return;
 
     duckBgmForFanfare();
 
+    const sfxOut = getSfxDestination(audioCtx);
     const now = audioCtx.currentTime;
     // C5, E5, G5, C6 の明るいアルペジオ和音
     const notes = [
@@ -479,7 +636,7 @@
       gain.gain.exponentialRampToValueAtTime(0.001, t + note.duration);
 
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
       osc.start(t);
       osc.stop(t + note.duration + 0.02);
     });
@@ -487,12 +644,13 @@
 
   // レベルアップ時の華やかな金継ぎチャイム演出音
   function playLevelUpSound() {
-    if (!state.soundEnabled) return;
+    if (!state.soundEnabled || state.soundVolume <= 0) return;
     const audioCtx = ensureAudioContext();
     if (!audioCtx) return;
 
     duckBgmForFanfare();
 
+    const sfxOut = getSfxDestination(audioCtx);
     const now = audioCtx.currentTime;
     const notes = [
       { freq: 523.25, delay: 0.0, duration: 0.28 },
@@ -525,7 +683,7 @@
       osc.connect(gain);
       overtone.connect(overtoneGain);
       overtoneGain.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(sfxOut);
 
       osc.start(t);
       osc.stop(t + note.duration + 0.03);
@@ -1493,6 +1651,98 @@
   // 難易度解析・経験値・レベルアップ・アンロック・実績システム
   // =========================================================================
   const PROFILE_STORAGE_KEY = 'tsuginoma_profile_v1';
+  const PREFS_STORAGE_KEY = 'tsuginoma_prefs_v1';
+
+  function saveUserPreferences() {
+    const prefs = {
+      bgmEnabled: Boolean(state.bgmEnabled),
+      bgmTrackId: state.bgmTrackId,
+      bgmVolume: state.bgmVolume,
+      soundEnabled: Boolean(state.soundEnabled),
+      soundVolume: state.soundVolume,
+      showGuide: Boolean(state.showGuide),
+      guideOpacity: state.guideOpacity,
+      emphasizeOutline: Boolean(state.emphasizeOutline),
+      rotationMode: Boolean(state.rotationMode),
+      shapeType: state.shapeType,
+      rows: clampInt(parseInt(rowsInput.value, 10) || state.rows || 4, MIN_GRID, MAX_GRID),
+      cols: clampInt(parseInt(colsInput.value, 10) || state.cols || 4, MIN_GRID, MAX_GRID),
+      viewerFrame: state.viewer.frame || 'urushi'
+    };
+    try {
+      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+    } catch {
+      // localStorage利用不可時は無視
+    }
+  }
+
+  function loadUserPreferences() {
+    try {
+      const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return;
+
+      if (typeof p.bgmEnabled === 'boolean') {
+        state.bgmEnabled = p.bgmEnabled;
+        if (bgmToggle) bgmToggle.checked = state.bgmEnabled;
+      }
+      if (typeof p.bgmTrackId === 'string' && BGM_TRACKS[p.bgmTrackId]) {
+        state.bgmTrackId = p.bgmTrackId;
+        if (bgmTrackSelect) bgmTrackSelect.value = state.bgmTrackId;
+      }
+      if (Number.isFinite(p.bgmVolume)) {
+        state.bgmVolume = Math.max(0, Math.min(1, p.bgmVolume));
+        if (bgmVolume) bgmVolume.value = String(Math.round(state.bgmVolume * 100));
+      }
+      if (typeof p.soundEnabled === 'boolean') {
+        state.soundEnabled = p.soundEnabled;
+        if (soundToggle) soundToggle.checked = state.soundEnabled;
+      }
+      if (Number.isFinite(p.soundVolume)) {
+        state.soundVolume = Math.max(0, Math.min(1, p.soundVolume));
+        state.profile.soundVolume = state.soundVolume;
+      }
+      if (typeof p.showGuide === 'boolean') {
+        state.showGuide = p.showGuide;
+        if (guideToggle) guideToggle.checked = state.showGuide;
+      }
+      if (Number.isFinite(p.guideOpacity)) {
+        state.guideOpacity = Math.max(0.08, Math.min(0.65, p.guideOpacity));
+        state.profile.guideOpacity = state.guideOpacity;
+      }
+      if (typeof p.emphasizeOutline === 'boolean') {
+        state.emphasizeOutline = p.emphasizeOutline;
+        if (outlineToggle) outlineToggle.checked = state.emphasizeOutline;
+      }
+      if (typeof p.rotationMode === 'boolean') {
+        state.rotationMode = p.rotationMode;
+        if (rotationToggle) rotationToggle.checked = state.rotationMode;
+      }
+      if (typeof p.shapeType === 'string' && PIECE_SHAPES.some((s) => s.id === p.shapeType)) {
+        state.shapeType = p.shapeType;
+        if (shapeSelect) shapeSelect.value = state.shapeType;
+      }
+      if (Number.isFinite(p.rows) && Number.isFinite(p.cols)) {
+        const r = clampInt(parseInt(p.rows, 10), MIN_GRID, MAX_GRID);
+        const c = clampInt(parseInt(p.cols, 10), MIN_GRID, MAX_GRID);
+        state.rows = r;
+        state.cols = c;
+        if (rowsInput) rowsInput.value = String(r);
+        if (colsInput) colsInput.value = String(c);
+        const key = `${r}x${c}`;
+        if (presetSelect) {
+          const hasPreset = Array.from(presetSelect.options).some((opt) => opt.value === key);
+          presetSelect.value = hasPreset ? key : 'custom';
+        }
+      }
+      if (typeof p.viewerFrame === 'string') {
+        setViewerFrame(p.viewerFrame);
+      }
+    } catch {
+      // 読み込み失敗時はデフォルト値を使用
+    }
+  }
 
   const BG_THEMES = [
     { id: 'shippo', name: '七宝繋ぎ', unlockLevel: 1 },
@@ -1508,6 +1758,21 @@
     { id: 'nocturne', name: '継ぎの間の夜想曲', unlockLevel: 1, requiresAllAchievements: true }
   ];
 
+  const PIECE_SHAPES = [
+    { id: 'jigsaw', name: 'ジグソー', unlockLevel: 1, expMult: 1.0 },
+    { id: 'square', name: '四角タイル', unlockLevel: 1, expMult: 1.0 },
+    { id: 'hex', name: '亀甲ヘキサ', unlockLevel: 2, expMult: 1.1 },
+    { id: 'kintsugi', name: '陶片カット', unlockLevel: 4, expMult: 1.2 }
+  ];
+
+  function isShapeUnlocked(shape) {
+    return state.profile.level >= shape.unlockLevel;
+  }
+
+  function getShapeMeta(shapeId) {
+    return PIECE_SHAPES.find((s) => s.id === shapeId) || PIECE_SHAPES[0];
+  }
+
   const ACHIEVEMENTS = [
     { id: 'first_clear', icon: '✦', title: 'はじめての継ぎ', desc: 'パズルを初めて完成させる' },
     { id: 'no_guide', icon: '☾', title: '記憶の継ぎ師', desc: 'ガイドをOFFのままパズルをクリアする' },
@@ -1520,6 +1785,317 @@
   ];
 
   let toastTimerId = null;
+  let appToastTimerId = null;
+  let confirmResolver = null;
+
+  // =========================================================================
+  // 和モダン独自トースト通知・確認ダイアログ
+  // =========================================================================
+  function showAppToast(message, type = 'info') {
+    if (!appToast || !appToastText) return;
+    appToast.classList.remove('is-success', 'is-error', 'hidden');
+    if (type === 'success') {
+      appToast.classList.add('is-success');
+      if (appToastIcon) appToastIcon.textContent = '✓';
+    } else if (type === 'error') {
+      appToast.classList.add('is-error');
+      if (appToastIcon) appToastIcon.textContent = '!';
+    } else {
+      if (appToastIcon) appToastIcon.textContent = '✦';
+    }
+    appToastText.textContent = message;
+    if (appToastTimerId !== null) clearTimeout(appToastTimerId);
+    appToastTimerId = setTimeout(() => {
+      appToastTimerId = null;
+      appToast.classList.add('hidden');
+    }, 3400);
+  }
+
+  function resolveConfirmDialog(result) {
+    if (confirmOverlay) confirmOverlay.classList.add('hidden');
+    if (confirmResolver) {
+      const fn = confirmResolver;
+      confirmResolver = null;
+      fn(Boolean(result));
+    }
+  }
+
+  function showConfirmDialog({
+    title = '確認',
+    message = '',
+    confirmText = '実行する',
+    cancelText = 'キャンセル',
+    danger = false
+  } = {}) {
+    if (!confirmOverlay || !confirmTitle || !confirmMessage || !confirmOkBtn || !confirmCancelBtn) {
+      return Promise.resolve(false);
+    }
+    if (confirmResolver) {
+      resolveConfirmDialog(false);
+    }
+    confirmTitle.textContent = title;
+    confirmMessage.textContent = message;
+    confirmOkBtn.textContent = confirmText;
+    confirmCancelBtn.textContent = cancelText;
+    confirmOkBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+    if (confirmCard) confirmCard.classList.toggle('is-danger', Boolean(danger));
+    confirmOverlay.classList.remove('hidden');
+
+    return new Promise((resolve) => {
+      confirmResolver = resolve;
+    });
+  }
+
+  function createDefaultStats() {
+    return {
+      totalPlaySec: 0,
+      fastestClearSec: null,
+      fastestClearMeta: '',
+      maxPiecesCleared: 0,
+      bestDailyStreak: 0,
+      shapeClears: { jigsaw: 0, square: 0, hex: 0, kintsugi: 0 },
+      rotationClears: 0,
+      noGuideClears: 0,
+      noHintClears: 0,
+      dailyClears: 0
+    };
+  }
+
+  function normalizeStats(raw) {
+    const base = createDefaultStats();
+    if (!raw || typeof raw !== 'object') return base;
+    const sc = raw.shapeClears && typeof raw.shapeClears === 'object' ? raw.shapeClears : {};
+    return {
+      totalPlaySec: Math.max(0, parseInt(raw.totalPlaySec, 10) || 0),
+      fastestClearSec: Number.isFinite(raw.fastestClearSec) && raw.fastestClearSec >= 0 ? Math.floor(raw.fastestClearSec) : null,
+      fastestClearMeta: typeof raw.fastestClearMeta === 'string' ? raw.fastestClearMeta : '',
+      maxPiecesCleared: Math.max(0, parseInt(raw.maxPiecesCleared, 10) || 0),
+      bestDailyStreak: Math.max(0, parseInt(raw.bestDailyStreak, 10) || 0),
+      shapeClears: {
+        jigsaw: Math.max(0, parseInt(sc.jigsaw, 10) || 0),
+        square: Math.max(0, parseInt(sc.square, 10) || 0),
+        hex: Math.max(0, parseInt(sc.hex, 10) || 0),
+        kintsugi: Math.max(0, parseInt(sc.kintsugi, 10) || 0)
+      },
+      rotationClears: Math.max(0, parseInt(raw.rotationClears, 10) || 0),
+      noGuideClears: Math.max(0, parseInt(raw.noGuideClears, 10) || 0),
+      noHintClears: Math.max(0, parseInt(raw.noHintClears, 10) || 0),
+      dailyClears: Math.max(0, parseInt(raw.dailyClears, 10) || 0)
+    };
+  }
+
+  function formatDurationLong(totalSec) {
+    const sec = Math.max(0, Math.floor(totalSec || 0));
+    const hrs = Math.floor(sec / 3600);
+    const mins = Math.floor((sec % 3600) / 60);
+    const rem = sec % 60;
+    if (hrs > 0) return `${hrs}時間${mins}分`;
+    if (mins > 0) return `${mins}分${rem}秒`;
+    return `${rem}秒`;
+  }
+
+  function recordStatsOnClear(rows, cols, elapsedSec, dailyInfo) {
+    const stats = normalizeStats(state.profile.stats);
+    const pieces = rows * cols;
+    stats.totalPlaySec += Math.max(0, Math.floor(elapsedSec || 0));
+    if (stats.fastestClearSec === null || elapsedSec < stats.fastestClearSec) {
+      stats.fastestClearSec = Math.max(0, Math.floor(elapsedSec || 0));
+      stats.fastestClearMeta = `${rows}×${cols} (${pieces}P)`;
+    }
+    if (pieces > stats.maxPiecesCleared) {
+      stats.maxPiecesCleared = pieces;
+    }
+    const shapeKey = PIECE_SHAPES.some((s) => s.id === state.shapeType) ? state.shapeType : 'jigsaw';
+    stats.shapeClears[shapeKey] = (stats.shapeClears[shapeKey] || 0) + 1;
+    if (state.rotationMode) stats.rotationClears += 1;
+    if (!state.sessionStats.usedGuide) stats.noGuideClears += 1;
+    if (!state.sessionStats.usedHint) stats.noHintClears += 1;
+    if (dailyInfo && dailyInfo.cleared) {
+      stats.dailyClears += 1;
+      stats.bestDailyStreak = Math.max(stats.bestDailyStreak, dailyInfo.streak || 0);
+    } else {
+      stats.bestDailyStreak = Math.max(stats.bestDailyStreak, state.profile.dailyStreak || 0);
+    }
+    state.profile.stats = stats;
+    savePlayerProfile();
+  }
+
+  function renderStatsDashboard() {
+    if (!statsKpiGrid || !statsShapeBars || !statsStyleGrid) return;
+    const stats = normalizeStats(state.profile.stats);
+    const unlockedCount = (state.profile.achievements || []).length;
+    const totalClears = state.profile.totalClears || 0;
+    const avgSec = totalClears > 0 ? Math.round(stats.totalPlaySec / totalClears) : 0;
+
+    if (statsSubtitle) {
+      statsSubtitle.textContent = `Lv.${state.profile.level} ${getRankTitleForLevel(state.profile.level)}（累計 ${state.profile.totalExp} EXP）`;
+    }
+
+    const kpis = [
+      { label: '累計クリア回数', value: `${totalClears}回`, sub: `保存画像 ${state.savedImages.length}件` },
+      { label: '累計配置ピース', value: `${state.profile.totalPiecesPlaced || 0}P`, sub: `最大クリア ${stats.maxPiecesCleared || 0}P` },
+      { label: '累計クリア時間', value: formatDurationLong(stats.totalPlaySec), sub: totalClears > 0 ? `平均 ${formatTime(avgSec)}` : '記録なし' },
+      { label: '最速クリア', value: stats.fastestClearSec !== null ? formatTime(stats.fastestClearSec) : '--:--', sub: stats.fastestClearMeta || 'まだ記録なし' },
+      { label: 'デイリー連続記録', value: `${state.profile.dailyStreak || 0}日`, sub: `最長 ${Math.max(stats.bestDailyStreak, state.profile.dailyStreak || 0)}日 / 計${stats.dailyClears}回` },
+      { label: '実績達成', value: `${unlockedCount} / ${ACHIEVEMENTS.length}`, sub: `${Math.round((unlockedCount / ACHIEVEMENTS.length) * 100)}% コンプリート` }
+    ];
+
+    statsKpiGrid.innerHTML = '';
+    for (const kpi of kpis) {
+      const card = document.createElement('div');
+      card.className = 'stats-kpi-card';
+      card.innerHTML = `
+        <div class="stats-kpi-label">${kpi.label}</div>
+        <div class="stats-kpi-value">${kpi.value}</div>
+        <div class="stats-kpi-sub">${kpi.sub}</div>
+      `;
+      statsKpiGrid.appendChild(card);
+    }
+
+    const maxShapeCount = Math.max(
+      1,
+      ...PIECE_SHAPES.map((s) => stats.shapeClears[s.id] || 0)
+    );
+    statsShapeBars.innerHTML = '';
+    for (const shape of PIECE_SHAPES) {
+      const cnt = stats.shapeClears[shape.id] || 0;
+      const pct = Math.round((cnt / maxShapeCount) * 100);
+      const row = document.createElement('div');
+      row.className = 'stats-bar-row';
+      row.innerHTML = `
+        <span class="stats-bar-label">${shape.name}</span>
+        <div class="stats-bar-track"><div class="stats-bar-fill" style="width:${pct}%"></div></div>
+        <span class="stats-bar-count">${cnt}回</span>
+      `;
+      statsShapeBars.appendChild(row);
+    }
+
+    const styles = [
+      { label: '回転ありクリア', val: `${stats.rotationClears}回` },
+      { label: 'ガイドOFFクリア', val: `${stats.noGuideClears}回` },
+      { label: 'ノーヒントクリア', val: `${stats.noHintClears}回` },
+      { label: 'お気に入り画像', val: `${state.savedImages.filter((i) => i.favorite).length}件` }
+    ];
+    statsStyleGrid.innerHTML = '';
+    for (const st of styles) {
+      const pill = document.createElement('div');
+      pill.className = 'stats-style-pill';
+      pill.innerHTML = `<span>${st.label}</span><strong>${st.val}</strong>`;
+      statsStyleGrid.appendChild(pill);
+    }
+  }
+
+  function openStats() {
+    setMobileMenuOpen(false);
+    renderStatsDashboard();
+    if (statsOverlay) statsOverlay.classList.remove('hidden');
+  }
+
+  function closeStats() {
+    if (statsOverlay) statsOverlay.classList.add('hidden');
+  }
+
+  // =========================================================================
+  // 鑑賞モード（和風額縁ビューア）
+  // =========================================================================
+  function setViewerFrame(frameId) {
+    state.viewer.frame = frameId || 'urushi';
+    if (viewerFrame) viewerFrame.setAttribute('data-frame', state.viewer.frame);
+    if (viewerFrameBar) {
+      viewerFrameBar.querySelectorAll('button').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.frame === state.viewer.frame);
+      });
+    }
+  }
+
+  function openArtworkViewer({ title, imageUrl, meta = '' }) {
+    if (!viewerOverlay || !viewerImg || !imageUrl) return;
+    setMobileMenuOpen(false);
+    state.viewer.open = true;
+    state.viewer.title = title || 'ツギノマ作品';
+    state.viewer.imageUrl = imageUrl;
+    state.viewer.meta = meta;
+    if (viewerArtTitle) viewerArtTitle.textContent = state.viewer.title;
+    if (viewerArtMeta) viewerArtMeta.textContent = state.viewer.meta;
+    viewerImg.src = imageUrl;
+    setViewerFrame(state.viewer.frame);
+    viewerOverlay.classList.remove('hidden');
+  }
+
+  function closeArtworkViewer() {
+    state.viewer.open = false;
+    if (viewerOverlay) viewerOverlay.classList.add('hidden');
+  }
+
+  function downloadFramedArtwork() {
+    if (!state.viewer.imageUrl) return;
+    const img = new Image();
+    img.onload = () => {
+      const frame = state.viewer.frame || 'urushi';
+      const maxArtW = 1040;
+      const maxArtH = 760;
+      const ratio = img.naturalWidth / img.naturalHeight;
+      let artW = maxArtW;
+      let artH = artW / ratio;
+      if (artH > maxArtH) {
+        artH = maxArtH;
+        artW = artH * ratio;
+      }
+      const padOuter = 44;
+      const padMat = 28;
+      const totalW = Math.round(artW + (padOuter + padMat) * 2);
+      const totalH = Math.round(artH + (padOuter + padMat) * 2 + 46);
+
+      const c = document.createElement('canvas');
+      c.width = totalW;
+      c.height = totalH;
+      const vCtx = c.getContext('2d');
+
+      // 額縁フレーム描画
+      const framePalettes = {
+        urushi: { outer: '#141216', rim: '#d4af5e', mat: '#19171c', text: '#e2be72' },
+        kinpaku: { outer: '#cfa149', rim: '#fff3c4', mat: '#1e1710', text: '#1a1409' },
+        shiraki: { outer: '#d5b98e', rim: '#a9895b', mat: '#f4ede0', text: '#4a3b26' },
+        sumi: { outer: '#22242b', rim: '#d4af5e', mat: '#12141a', text: '#e2be72' }
+      };
+      const pal = framePalettes[frame] || framePalettes.urushi;
+
+      vCtx.fillStyle = pal.outer;
+      vCtx.fillRect(0, 0, totalW, totalH);
+      vCtx.strokeStyle = pal.rim;
+      vCtx.lineWidth = 5;
+      vCtx.strokeRect(10, 10, totalW - 20, totalH - 20);
+
+      // マット部
+      const matX = padOuter;
+      const matY = padOuter;
+      const matW = totalW - padOuter * 2;
+      const matH = totalH - padOuter * 2 - 46;
+      vCtx.fillStyle = pal.mat;
+      vCtx.fillRect(matX, matY, matW, matH);
+      vCtx.strokeStyle = pal.rim;
+      vCtx.lineWidth = 2;
+      vCtx.strokeRect(matX, matY, matW, matH);
+
+      // 作品画像
+      vCtx.drawImage(img, matX + padMat, matY + padMat, artW, artH);
+
+      // 下部銘板
+      vCtx.fillStyle = pal.text;
+      vCtx.font = '700 20px "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif';
+      vCtx.textAlign = 'center';
+      vCtx.fillText(`✦  ${state.viewer.title}  ✦`, totalW / 2, totalH - 24);
+
+      const link = document.createElement('a');
+      link.href = c.toDataURL('image/png');
+      link.download = `TuginoMA_framed_${frame}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showAppToast('額縁付き画像を保存しました', 'success');
+    };
+    img.src = state.viewer.imageUrl;
+  }
 
   function getRequiredExpForLevel(level) {
     return Math.round(100 * Math.pow(Math.max(1, level), 1.35));
@@ -1603,11 +2179,32 @@
     if (currentUnlock && !isBgmUnlocked(currentUnlock)) {
       bgmTrackSelect.value = 'lofi';
       switchBgmTrack('lofi');
+    } else if (bgmTrackSelect && BGM_TRACKS[state.bgmTrackId]) {
+      bgmTrackSelect.value = state.bgmTrackId;
+    }
+
+    // 解放ピース形状のドロップダウン反映
+    if (shapeSelect) {
+      for (const shape of PIECE_SHAPES) {
+        const opt = Array.from(shapeSelect.options).find((o) => o.value === shape.id);
+        if (!opt) continue;
+        const unlocked = isShapeUnlocked(shape);
+        opt.disabled = !unlocked;
+        opt.textContent = unlocked ? shape.name : `🔒 ${shape.name} (Lv.${shape.unlockLevel})`;
+      }
+      const curShape = getShapeMeta(state.shapeType);
+      if (!isShapeUnlocked(curShape) && !state.activeDaily) {
+        state.shapeType = 'jigsaw';
+        shapeSelect.value = 'jigsaw';
+      } else if (isShapeUnlocked(curShape)) {
+        shapeSelect.value = curShape.id;
+      }
     }
 
     applyBackgroundTheme(state.profile.bgTheme);
     renderBgThemeSelector();
     initSampleGallery();
+    renderDailyChallengeCard();
   }
 
   function renderBgThemeSelector() {
@@ -1655,6 +2252,11 @@
     for (const b of BGM_UNLOCKS) {
       if (!b.requiresAllAchievements && b.unlockLevel > prevLevel && b.unlockLevel <= newLevel) {
         unlocked.push(`限定BGM「${b.name}」解放！`);
+      }
+    }
+    for (const s of PIECE_SHAPES) {
+      if (s.unlockLevel > prevLevel && s.unlockLevel <= newLevel) {
+        unlocked.push(`ピース形状「${s.name}」解放！`);
       }
     }
     return unlocked;
@@ -1775,13 +2377,24 @@
             goldSnapEffect: parsed.goldSnapEffect !== false,
             snapSound: typeof parsed.snapSound === 'string' ? parsed.snapSound : 'classic',
             rotateSound: typeof parsed.rotateSound === 'string' ? parsed.rotateSound : 'tick',
-            achievements: Array.isArray(parsed.achievements) ? parsed.achievements.filter((x) => typeof x === 'string') : []
+            soundVolume: Number.isFinite(parsed.soundVolume) ? Math.max(0, Math.min(1, parsed.soundVolume)) : 0.8,
+            guideOpacity: Number.isFinite(parsed.guideOpacity) ? Math.max(0.08, Math.min(0.65, parsed.guideOpacity)) : 0.24,
+            dailyStreak: Math.max(0, parseInt(parsed.dailyStreak, 10) || 0),
+            lastDailyDate: typeof parsed.lastDailyDate === 'string' ? parsed.lastDailyDate : '',
+            achievements: Array.isArray(parsed.achievements) ? parsed.achievements.filter((x) => typeof x === 'string') : [],
+            stats: normalizeStats(parsed.stats)
           };
+          state.soundVolume = state.profile.soundVolume;
+          state.guideOpacity = state.profile.guideOpacity;
         }
       }
     } catch {
       // localStorage利用不可時はデフォルト状態を使用
     }
+    loadUserPreferences();
+    syncBgmUi();
+    syncSoundUi();
+    syncGuideUi();
     updateLevelUi();
     updateAchievementsUi();
   }
@@ -1811,9 +2424,12 @@
     if (!mobileQuickStatus) return;
     if (state.image && state.pieces.length > 0) {
       const lockedCount = state.pieces.filter((p) => p.locked).length;
-      mobileQuickStatus.textContent = `${lockedCount}/${state.pieces.length} · ${formatTime(state.timer.elapsedSec)}`;
+      const text = `${lockedCount}/${state.pieces.length} · ${formatTime(state.timer.elapsedSec)}`;
+      mobileQuickStatus.textContent = text;
+      if (focusMiniStatus) focusMiniStatus.textContent = text;
     } else {
       mobileQuickStatus.textContent = `Lv.${state.profile.level}`;
+      if (focusMiniStatus) focusMiniStatus.textContent = '0 / 0 · 00:00';
     }
   }
 
@@ -1920,15 +2536,26 @@
     return { score, multiplier, label };
   }
 
-  function calculatePuzzleDifficulty(rows, cols, complexity) {
+  function calculatePuzzleDifficulty(rows, cols, complexity, opts = {}) {
     const comp = complexity || { score: 0.4, multiplier: 1.14, label: '繊細' };
     const pieces = rows * cols;
+    const shapeMeta = getShapeMeta(opts.shapeType || state.shapeType);
+    const shapeMult = shapeMeta.expMult || 1.0;
     const rotMult = state.rotationMode ? 1.35 : 1.0;
     const masterMult = isAllAchievementsUnlocked() ? 1.2 : 1.0;
 
+    // 縛りボーナス（クリア時のみ適用）
+    const applySession = Boolean(opts.applySessionBonuses);
+    const noGuideMult = applySession && !state.sessionStats.usedGuide ? 1.2 : 1.0;
+    const noHintMult = applySession && !state.sessionStats.usedHint ? 1.1 : 1.0;
+    const noEdgeMult = applySession && !state.sessionStats.usedEdgeOnly ? 1.1 : 1.0;
+    const dailyBonusMult = opts.dailyCleared
+      ? Number((1.5 + Math.min(0.5, Math.max(0, (opts.dailyStreak || 1) - 1) * 0.05)).toFixed(2))
+      : 1.0;
+
     // 分割数（ピース数）をべき乗で重み付けし、ピース数が多いほど明確に高難度・高EXPになる設計
     const pieceWeight = Math.pow(pieces, 1.25);
-    const index = pieceWeight * comp.multiplier * (state.rotationMode ? 1.25 : 1.0);
+    const index = pieceWeight * comp.multiplier * shapeMult * (state.rotationMode ? 1.25 : 1.0);
 
     let rank = '入門';
     let stars = 1;
@@ -1950,10 +2577,48 @@
     }
 
     const basePieceExp = Math.pow(pieces, 1.55) * 1.45;
-    const exp = Math.max(10, Math.round(basePieceExp * comp.multiplier * rotMult * masterMult));
+    const exp = Math.max(
+      10,
+      Math.round(
+        basePieceExp *
+          comp.multiplier *
+          shapeMult *
+          rotMult *
+          masterMult *
+          noGuideMult *
+          noHintMult *
+          noEdgeMult *
+          dailyBonusMult
+      )
+    );
     const starText = '★'.repeat(stars);
 
-    return { pieces, rank, stars, exp, complexity: comp, starText, rotMult, masterMult };
+    const bonuses = [];
+    if (shapeMult > 1) bonuses.push(`${shapeMeta.name} ×${shapeMult.toFixed(2)}`);
+    if (rotMult > 1) bonuses.push(`回転あり ×${rotMult.toFixed(2)}`);
+    if (noGuideMult > 1) bonuses.push('ガイドOFF ×1.20');
+    if (noHintMult > 1) bonuses.push('ノーヒント ×1.10');
+    if (noEdgeMult > 1) bonuses.push('枠のみ未使用 ×1.10');
+    if (dailyBonusMult > 1) bonuses.push(`本日のお題達成 ×${dailyBonusMult.toFixed(2)}`);
+    if (masterMult > 1) bonuses.push('金継ぎの加護 ×1.20');
+
+    return {
+      pieces,
+      rank,
+      stars,
+      exp,
+      complexity: comp,
+      starText,
+      shapeMeta,
+      shapeMult,
+      rotMult,
+      masterMult,
+      noGuideMult,
+      noHintMult,
+      noEdgeMult,
+      dailyBonusMult,
+      bonuses
+    };
   }
 
   function updateDifficultyBadge(rows = state.rows, cols = state.cols) {
@@ -1966,13 +2631,18 @@
     const diff = calculatePuzzleDifficulty(r, c, state.imageComplexity);
     difficultyBadge.classList.remove('hidden');
     difficultyText.textContent = `${diff.rank} ${diff.starText}`;
+    const shapeLabel = diff.shapeMult > 1 ? ` × ${diff.shapeMeta.name}${diff.shapeMult.toFixed(2)}倍` : '';
     const rotLabel = state.rotationMode ? ' × 回転1.35倍' : '';
     const masterLabel = diff.masterMult > 1 ? ' × 金継ぎの加護1.2倍' : '';
-    difficultyBadge.title = `難易度: ${diff.rank} ${diff.starText}（${diff.pieces}ピース × 画像複雑度 ${diff.complexity.multiplier.toFixed(2)}倍${rotLabel}${masterLabel} → クリア報酬 +${diff.exp} EXP）`;
+    difficultyBadge.title = `難易度: ${diff.rank} ${diff.starText}（${diff.pieces}ピース × 画像複雑度 ${diff.complexity.multiplier.toFixed(2)}倍${shapeLabel}${rotLabel}${masterLabel} → 基本報酬 +${diff.exp} EXP / ガイドOFF・ノーヒント等で追加ボーナス）`;
   }
 
-  function awardPuzzleClearExp(rows, cols) {
-    const diff = calculatePuzzleDifficulty(rows, cols, state.imageComplexity);
+  function awardPuzzleClearExp(rows, cols, dailyInfo = null) {
+    const diff = calculatePuzzleDifficulty(rows, cols, state.imageComplexity, {
+      applySessionBonuses: true,
+      dailyCleared: Boolean(dailyInfo && dailyInfo.cleared),
+      dailyStreak: dailyInfo ? dailyInfo.streak : 0
+    });
     const prevLevel = state.profile.level;
     const prevExp = state.profile.exp;
     const prevNeeded = getRequiredExpForLevel(prevLevel);
@@ -2001,11 +2671,25 @@
 
   function updateClearExpDisplay(expResult) {
     const { diff, gainedExp, prevExp, prevNeeded, newLevel, newExp, newNeeded, leveledUp } = expResult;
-    const bonusNote = diff.masterMult > 1 ? '（金継ぎの加護+20%）' : '';
-    clearDifficultyDetail.textContent = `難易度: ${diff.rank} ${diff.starText}${bonusNote}`;
+    clearDifficultyDetail.textContent = `難易度: ${diff.rank} ${diff.starText}（${diff.shapeMeta.name}）`;
     clearExpGain.textContent = `+${gainedExp} EXP`;
     clearLevelLabel.textContent = leveledUp ? `Lv.${newLevel} UP!` : `Lv.${newLevel}`;
     clearExpProgress.textContent = `${newExp} / ${newNeeded}`;
+
+    if (clearBonusTags) {
+      clearBonusTags.innerHTML = '';
+      if (diff.bonuses && diff.bonuses.length > 0) {
+        for (const text of diff.bonuses) {
+          const span = document.createElement('span');
+          span.className = 'clear-bonus-tag';
+          span.textContent = text;
+          clearBonusTags.appendChild(span);
+        }
+        clearBonusTags.classList.remove('hidden');
+      } else {
+        clearBonusTags.classList.add('hidden');
+      }
+    }
 
     const startPct = leveledUp ? 0 : Math.min(100, (prevExp / prevNeeded) * 100);
     const endPct = Math.min(100, (newExp / newNeeded) * 100);
@@ -2163,7 +2847,7 @@
       state.pieceWidth = state.board.width / state.cols;
       state.pieceHeight = state.board.height / state.rows;
       state.tabDepth = Math.min(state.pieceWidth, state.pieceHeight) * TAB_RATIO;
-      state.pad = Math.ceil(state.tabDepth * 1.35) + 4;
+      state.pad = computeRequiredPad(state.pieces);
 
       if (hadPieces) {
         // 既存ピースの位置を新レイアウトに比例追従させ、オフスクリーン画像を再生成
@@ -2189,6 +2873,7 @@
         // 未ロックグループを画面内にクランプ
         clampAllGroupsToCanvas();
         clampViewOffset();
+        if (state.trayOpen) renderPieceTray();
       }
     }
 
@@ -2196,8 +2881,214 @@
   }
 
   // =========================================================================
-  // ジグソー形状（ベジェ曲線）パス生成
+  // ピース形状（ジグソー・四角タイル・亀甲ヘキサ・陶片カット）パス生成
   // =========================================================================
+
+  function createSeededRandom(seed) {
+    let a = (seed >>> 0) || 1;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 多角形を正規化盤面 [0..1]×[0..1] でクリッピング（Sutherland-Hodgman）
+  function clipPolygonToUnitRect(poly) {
+    const clipEdge = (pts, inside, intersect) => {
+      if (pts.length === 0) return [];
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const curr = pts[i];
+        const prev = pts[(i + pts.length - 1) % pts.length];
+        const currIn = inside(curr);
+        const prevIn = inside(prev);
+        if (currIn) {
+          if (!prevIn) out.push(intersect(prev, curr));
+          out.push(curr);
+        } else if (prevIn) {
+          out.push(intersect(prev, curr));
+        }
+      }
+      return out;
+    };
+    let pts = poly;
+    pts = clipEdge(pts, (p) => p.x >= 0, (a, b) => {
+      const t = (0 - a.x) / (b.x - a.x || 1e-9);
+      return { x: 0, y: a.y + t * (b.y - a.y) };
+    });
+    pts = clipEdge(pts, (p) => p.x <= 1, (a, b) => {
+      const t = (1 - a.x) / (b.x - a.x || 1e-9);
+      return { x: 1, y: a.y + t * (b.y - a.y) };
+    });
+    pts = clipEdge(pts, (p) => p.y >= 0, (a, b) => {
+      const t = (0 - a.y) / (b.y - a.y || 1e-9);
+      return { x: a.x + t * (b.x - a.x), y: 0 };
+    });
+    pts = clipEdge(pts, (p) => p.y <= 1, (a, b) => {
+      const t = (1 - a.y) / (b.y - a.y || 1e-9);
+      return { x: a.x + t * (b.x - a.x), y: 1 };
+    });
+    return pts;
+  }
+
+  // 亀甲ヘキサ / 陶片カット用の正規化ポリゴン配列 [r][c] を生成
+  function generateShapePolygons(shapeType, rows, cols, seed) {
+    if (shapeType !== 'hex' && shapeType !== 'kintsugi') return null;
+
+    if (shapeType === 'hex') {
+      const cellW = 1 / cols;
+      const cellH = 1 / Math.max(1, rows - 0.5);
+      const e = cellW * 0.1667;
+      const polys = Array.from({ length: rows }, () => new Array(cols));
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cx = (c + 0.5) * cellW;
+          const cy = (r + (c % 2 === 1 ? 0.5 : 0)) * cellH;
+          const raw = [];
+          if (c === 0) {
+            raw.push({ x: 0, y: cy - cellH * 0.5 });
+          } else {
+            raw.push({ x: cx - cellW * 0.5 - e, y: cy });
+            raw.push({ x: cx - cellW * 0.5 + e, y: cy - cellH * 0.5 });
+          }
+          if (c === cols - 1) {
+            raw.push({ x: 1, y: cy - cellH * 0.5 });
+            raw.push({ x: 1, y: cy + cellH * 0.5 });
+          } else {
+            raw.push({ x: cx + cellW * 0.5 - e, y: cy - cellH * 0.5 });
+            raw.push({ x: cx + cellW * 0.5 + e, y: cy });
+            raw.push({ x: cx + cellW * 0.5 - e, y: cy + cellH * 0.5 });
+          }
+          if (c === 0) {
+            raw.push({ x: 0, y: cy + cellH * 0.5 });
+          } else {
+            raw.push({ x: cx - cellW * 0.5 + e, y: cy + cellH * 0.5 });
+          }
+          polys[r][c] = clipPolygonToUnitRect(raw);
+        }
+      }
+      return polys;
+    }
+
+    // kintsugi（不規則な陶片カット）：共有頂点と破断屈曲点で隙間なく分割
+    const rand = createSeededRandom(seed);
+    const V = Array.from({ length: rows + 1 }, (_, r) =>
+      Array.from({ length: cols + 1 }, (_, c) => {
+        const bx = c / cols;
+        const by = r / rows;
+        const isRowBorder = r === 0 || r === rows;
+        const isColBorder = c === 0 || c === cols;
+        if (isRowBorder && isColBorder) return { x: bx, y: by };
+        if (isRowBorder) return { x: bx + (rand() - 0.5) * (0.32 / cols), y: by };
+        if (isColBorder) return { x: bx, y: by + (rand() - 0.5) * (0.32 / rows) };
+        return {
+          x: bx + (rand() - 0.5) * (0.42 / cols),
+          y: by + (rand() - 0.5) * (0.42 / rows)
+        };
+      })
+    );
+
+    const hMid = Array.from({ length: rows + 1 }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => {
+        if (r === 0 || r === rows) return null;
+        const a = V[r][c];
+        const b = V[r][c + 1];
+        return {
+          x: (a.x + b.x) / 2 + (rand() - 0.5) * (0.08 / cols),
+          y: (a.y + b.y) / 2 + (rand() - 0.5) * (0.16 / rows)
+        };
+      })
+    );
+
+    const vMid = Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols + 1 }, (_, c) => {
+        if (c === 0 || c === cols) return null;
+        const a = V[r][c];
+        const b = V[r + 1][c];
+        return {
+          x: (a.x + b.x) / 2 + (rand() - 0.5) * (0.16 / cols),
+          y: (a.y + b.y) / 2 + (rand() - 0.5) * (0.08 / rows)
+        };
+      })
+    );
+
+    const polys = Array.from({ length: rows }, () => new Array(cols));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const pts = [V[r][c]];
+        if (hMid[r][c]) pts.push(hMid[r][c]);
+        pts.push(V[r][c + 1]);
+        if (vMid[r][c + 1]) pts.push(vMid[r][c + 1]);
+        pts.push(V[r + 1][c + 1]);
+        if (hMid[r + 1][c]) pts.push(hMid[r + 1][c]);
+        pts.push(V[r + 1][c]);
+        if (vMid[r][c]) pts.push(vMid[r][c]);
+        polys[r][c] = pts;
+      }
+    }
+    return polys;
+  }
+
+  function computeRequiredPad(pieces) {
+    let maxOver = state.tabDepth * 1.35;
+    if (pieces && pieces.length > 0 && state.board.width > 0 && state.board.height > 0) {
+      const w = state.pieceWidth;
+      const h = state.pieceHeight;
+      for (const p of pieces) {
+        if (!p.normPoly) continue;
+        for (const v of p.normPoly) {
+          const lx = v.x * state.board.width - p.col * w;
+          const ly = v.y * state.board.height - p.row * h;
+          if (-lx > maxOver) maxOver = -lx;
+          if (lx - w > maxOver) maxOver = lx - w;
+          if (-ly > maxOver) maxOver = -ly;
+          if (ly - h > maxOver) maxOver = ly - h;
+        }
+      }
+    }
+    return Math.ceil(maxOver) + 6;
+  }
+
+  function getPieceNeighbors(piece) {
+    const r = piece.row;
+    const c = piece.col;
+    const coords =
+      state.shapeType === 'hex'
+        ? c % 2 === 0
+          ? [
+              [r - 1, c],
+              [r + 1, c],
+              [r - 1, c - 1],
+              [r, c - 1],
+              [r - 1, c + 1],
+              [r, c + 1]
+            ]
+          : [
+              [r - 1, c],
+              [r + 1, c],
+              [r, c - 1],
+              [r + 1, c - 1],
+              [r, c + 1],
+              [r + 1, c + 1]
+            ]
+        : [
+            [r - 1, c],
+            [r + 1, c],
+            [r, c - 1],
+            [r, c + 1]
+          ];
+    const result = [];
+    for (const [nr, nc] of coords) {
+      if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols) {
+        const nb = state.pieceByGrid[nr] && state.pieceByGrid[nr][nc];
+        if (nb) result.push(nb);
+      }
+    }
+    return result;
+  }
 
   /**
    * 1辺のジグソー曲線（または直線）をコンテキストへ追加する。
@@ -2260,9 +3151,32 @@
   }
 
   /**
-   * ピース全体のクローズドパスを構築する
+   * ピース全体のクローズドパスを構築する（全形状対応）
    */
-  function buildPiecePath(targetCtx, offsetX, offsetY, w, h, edges, tabDepth) {
+  function buildPiecePath(targetCtx, offsetX, offsetY, w, h, edges, tabDepth, piece = null) {
+    if (piece && piece.normPoly && piece.normPoly.length >= 3) {
+      const bw = state.board.width;
+      const bh = state.board.height;
+      const baseColX = piece.col * w;
+      const baseRowY = piece.row * h;
+      targetCtx.beginPath();
+      piece.normPoly.forEach((v, idx) => {
+        const vx = offsetX + (v.x * bw - baseColX);
+        const vy = offsetY + (v.y * bh - baseRowY);
+        if (idx === 0) targetCtx.moveTo(vx, vy);
+        else targetCtx.lineTo(vx, vy);
+      });
+      targetCtx.closePath();
+      return;
+    }
+
+    if (state.shapeType === 'square') {
+      targetCtx.beginPath();
+      targetCtx.rect(offsetX, offsetY, w, h);
+      targetCtx.closePath();
+      return;
+    }
+
     targetCtx.beginPath();
     targetCtx.moveTo(offsetX, offsetY);
     // 上辺（左→右）
@@ -2300,9 +3214,9 @@
     pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pCtx.clearRect(0, 0, offW, offH);
 
-    // 1. ジグソー形状でクリッピングして元画像を描画
+    // 1. ピース形状でクリッピングして元画像を描画
     pCtx.save();
-    buildPiecePath(pCtx, pad, pad, w, h, piece.edges, state.tabDepth);
+    buildPiecePath(pCtx, pad, pad, w, h, piece.edges, state.tabDepth, piece);
     pCtx.clip();
 
     const drawX = pad - piece.col * w;
@@ -2317,7 +3231,7 @@
 
     // 2. 外周の輪郭線
     pCtx.save();
-    buildPiecePath(pCtx, pad, pad, w, h, piece.edges, state.tabDepth);
+    buildPiecePath(pCtx, pad, pad, w, h, piece.edges, state.tabDepth, piece);
     pCtx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
     pCtx.lineWidth = 1.25;
     pCtx.lineJoin = 'round';
@@ -2346,13 +3260,16 @@
     if (b.width <= 0 || b.height <= 0) return;
 
     const payload = {
-      version: 1,
+      version: 2,
       imageId: state.currentImageId,
       rows: state.rows,
       cols: state.cols,
+      shapeType: state.shapeType,
+      shapeSeed: state.shapeSeed,
       elapsedSec: state.timer.elapsedSec,
       rotationMode: state.rotationMode,
       sessionStats: state.sessionStats,
+      placementHistory: state.placementHistory,
       hEdges: state.hEdges,
       vEdges: state.vEdges,
       savedAt: Date.now(),
@@ -2432,6 +3349,11 @@
     state.rotationMode = Boolean(session.rotationMode);
     rotationToggle.checked = state.rotationMode;
 
+    const restoredShape = PIECE_SHAPES.some((s) => s.id === session.shapeType) ? session.shapeType : 'jigsaw';
+    state.shapeType = restoredShape;
+    if (shapeSelect) shapeSelect.value = restoredShape;
+    state.activeDaily = null;
+
     const img = new Image();
     img.onload = () => {
       entry.lastPlayedAt = Date.now();
@@ -2444,14 +3366,94 @@
       createPuzzle(session);
     };
     img.onerror = () => {
-      alert('前回の画像読み込みに失敗しました。');
+      showAppToast('前回の画像読み込みに失敗しました', 'error');
       clearActiveSession();
     };
     img.src = entry.dataUrl;
   }
 
+  function rgbToHsl(r, g, b) {
+    const rn = r / 255;
+    const gn = g / 255;
+    const bn = b / 255;
+    const max = Math.max(rn, gn, bn);
+    const min = Math.min(rn, gn, bn);
+    const l = (max + min) / 2;
+    let h = 0;
+    let s = 0;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+      else if (max === gn) h = (bn - rn) / d + 2;
+      else h = (rn - gn) / d + 4;
+      h *= 60;
+    }
+    return { h, s, l, isGray: s < 0.13 || l < 0.08 || l > 0.94 };
+  }
+
+  function computePieceColors(rows, cols) {
+    const samplePerCell = 4;
+    const w = cols * samplePerCell;
+    const h = rows * samplePerCell;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const sCtx = c.getContext('2d');
+    sCtx.drawImage(state.image, 0, 0, w, h);
+    let data;
+    try {
+      data = sCtx.getImageData(0, 0, w, h).data;
+    } catch {
+      return null;
+    }
+
+    const result = Array.from({ length: rows }, () => new Array(cols));
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        let count = 0;
+        for (let dy = 0; dy < samplePerCell; dy++) {
+          for (let dx = 0; dx < samplePerCell; dx++) {
+            const px = col * samplePerCell + dx;
+            const py = r * samplePerCell + dy;
+            const idx = (py * w + px) * 4;
+            if (data[idx + 3] > 24) {
+              rSum += data[idx];
+              gSum += data[idx + 1];
+              bSum += data[idx + 2];
+              count++;
+            }
+          }
+        }
+        if (count > 0) {
+          result[r][col] = rgbToHsl(rSum / count, gSum / count, bSum / count);
+        } else {
+          result[r][col] = { h: 0, s: 0, l: 0.5, isGray: true };
+        }
+      }
+    }
+    return result;
+  }
+
+  function compareColorMeta(a, b) {
+    const ca = a || { h: 0, s: 0, l: 0.5, isGray: true };
+    const cb = b || { h: 0, s: 0, l: 0.5, isGray: true };
+    if (ca.isGray !== cb.isGray) return ca.isGray ? 1 : -1;
+    if (ca.isGray) return ca.l - cb.l;
+    const hBucketA = Math.floor(ca.h / 18);
+    const hBucketB = Math.floor(cb.h / 18);
+    if (hBucketA !== hBucketB) return hBucketA - hBucketB;
+    return ca.l - cb.l;
+  }
+
   function createPuzzle(savedSession = null) {
     if (!state.image) return;
+
+    stopTimelapseReplay(false);
+    setPaused(false);
 
     state.rows = clampInt(
       savedSession ? savedSession.rows : parseInt(rowsInput.value, 10) || 4,
@@ -2466,12 +3468,34 @@
     rowsInput.value = String(state.rows);
     colsInput.value = String(state.cols);
 
+    const requestedShape = savedSession && savedSession.shapeType
+      ? savedSession.shapeType
+      : state.activeDaily && state.activeDaily.shape
+        ? state.activeDaily.shape.id
+        : (shapeSelect ? shapeSelect.value : state.shapeType);
+    const shapeMeta = getShapeMeta(requestedShape);
+    state.shapeType = (savedSession || state.activeDaily || isShapeUnlocked(shapeMeta)) ? shapeMeta.id : 'jigsaw';
+    if (shapeSelect && isShapeUnlocked(getShapeMeta(state.shapeType))) {
+      shapeSelect.value = state.shapeType;
+    }
+    state.shapeSeed = savedSession && Number.isFinite(savedSession.shapeSeed)
+      ? savedSession.shapeSeed
+      : Math.floor(Math.random() * 0x7fffffff) + 1;
+
     state.isCleared = false;
     state.snapFlashes = [];
     state.snapParticles = [];
     state.activeHint = null;
     state.clearAnimation = null;
     state.hoverPiece = null;
+    state.selectedGroupId = null;
+    state.lastClearSummary = null;
+    state.undoStack = [];
+    state.countedLockedIds = new Set();
+    state.placementHistory = savedSession && Array.isArray(savedSession.placementHistory)
+      ? savedSession.placementHistory
+      : [];
+    updateUndoBtn();
     state.sessionStats = savedSession && savedSession.sessionStats
       ? {
           usedGuide: Boolean(savedSession.sessionStats.usedGuide),
@@ -2492,13 +3516,15 @@
     zoomControls.classList.remove('hidden');
     playTools.classList.remove('hidden');
     rotationHintPill.classList.toggle('hidden', !state.rotationMode);
+    if (rotateSelectedBtn) rotateSelectedBtn.classList.toggle('hidden', !state.rotationMode);
+    if (previewFloatingImg) previewFloatingImg.src = state.image.src;
+    syncPreviewFloating();
     updateDifficultyBadge(state.rows, state.cols);
 
     state.board = calculateBoardRect();
     state.pieceWidth = state.board.width / state.cols;
     state.pieceHeight = state.board.height / state.rows;
     state.tabDepth = Math.min(state.pieceWidth, state.pieceHeight) * TAB_RATIO;
-    state.pad = Math.ceil(state.tabDepth * 1.35) + 4;
 
     // 隣接する辺の凹凸符号を生成（再開時は保存済みを復元）
     const validSavedEdges =
@@ -2521,6 +3547,9 @@
 
     state.hEdges = hEdges;
     state.vEdges = vEdges;
+
+    const shapePolys = generateShapePolygons(state.shapeType, state.rows, state.cols, state.shapeSeed);
+    const pieceColors = computePieceColors(state.rows, state.cols);
 
     const pieces = [];
     const pieceByGrid = Array.from({ length: state.rows }, () => new Array(state.cols));
@@ -2551,15 +3580,21 @@
           rotation: state.rotationMode ? Math.floor(Math.random() * 4) * 90 : 0,
           isEdge: r === 0 || r === state.rows - 1 || c === 0 || c === state.cols - 1,
           edges,
+          normPoly: shapePolys ? shapePolys[r][c] : null,
+          colorMeta: pieceColors ? pieceColors[r][c] : { h: 0, s: 0, l: 0.5, isGray: true },
           canvas: null,
           offWidth: 0,
           offHeight: 0
         };
 
-        renderPieceOffscreen(piece);
         pieces.push(piece);
         pieceByGrid[r][c] = piece;
       }
+    }
+
+    state.pad = computeRequiredPad(pieces);
+    for (const piece of pieces) {
+      renderPieceOffscreen(piece);
     }
 
     if (savedSession && Array.isArray(savedSession.pieces) && savedSession.pieces.length === pieces.length) {
@@ -2582,6 +3617,9 @@
       }
       state.pieces = restoredOrder.length === pieces.length ? restoredOrder : pieces;
       state.pieceByGrid = pieceByGrid;
+      for (const p of state.pieces) {
+        if (p.locked) state.countedLockedIds.add(p.id);
+      }
       moveLockedPiecesToBack();
       clampAllGroupsToCanvas();
       updateProgress();
@@ -2602,15 +3640,86 @@
       scheduleSaveSession();
     }
 
+    if (state.trayOpen) renderPieceTray();
     requestRender();
   }
 
-  /**
-   * 未配置のピース（グループ単位）を盤面の外周へ綺麗に整列させる
-   */
-  function arrangeUnplacedPieces() {
-    if (!state.image || state.isCleared || state.pieces.length === 0) return;
+  // =========================================================================
+  // Undo（一手戻す）機能
+  // =========================================================================
+  const MAX_UNDO_STEPS = 25;
 
+  function updateUndoBtn() {
+    if (!undoBtn) return;
+    undoBtn.disabled = !state.image || state.isCleared || state.isPaused || state.undoStack.length === 0;
+  }
+
+  function captureUndoSnapshot() {
+    if (!state.pieces || state.pieces.length === 0) return null;
+    return {
+      order: state.pieces.map((p) => p.id),
+      pieces: state.pieces.map((p) => ({
+        id: p.id,
+        x: p.x,
+        y: p.y,
+        groupId: p.groupId,
+        locked: p.locked,
+        rotation: p.rotation || 0
+      })),
+      placementHistory: state.placementHistory.map((h) => ({ ids: [...h.ids], elapsedSec: h.elapsedSec }))
+    };
+  }
+
+  function pushUndoSnapshot(snapshot) {
+    if (!snapshot) return;
+    state.undoStack.push(snapshot);
+    if (state.undoStack.length > MAX_UNDO_STEPS) {
+      state.undoStack.shift();
+    }
+    updateUndoBtn();
+  }
+
+  function performUndo() {
+    if (!state.image || state.isCleared || state.isPaused || state.undoStack.length === 0) return;
+    const snap = state.undoStack.pop();
+    if (!snap) return;
+
+    const byId = new Map(state.pieces.map((p) => [p.id, p]));
+    for (const sp of snap.pieces) {
+      const p = byId.get(sp.id);
+      if (!p) continue;
+      p.x = sp.x;
+      p.y = sp.y;
+      p.groupId = sp.groupId;
+      p.locked = sp.locked;
+      p.rotation = sp.rotation || 0;
+    }
+    const restoredOrder = [];
+    for (const id of snap.order) {
+      const p = byId.get(id);
+      if (p) restoredOrder.push(p);
+    }
+    if (restoredOrder.length === state.pieces.length) {
+      state.pieces = restoredOrder;
+    }
+    state.placementHistory = snap.placementHistory || [];
+    state.activeHint = null;
+    updateProgress();
+    updateUndoBtn();
+    if (state.trayOpen) renderPieceTray();
+    playRotateSound();
+    scheduleSaveSession();
+    requestRender();
+    showAppToast('直前の操作を元に戻しました');
+  }
+
+  /**
+   * 未配置のピース（グループ単位）を盤面の外周へ綺麗に整列させる（色順ソート対応）
+   */
+  function arrangeUnplacedPieces(sortByColor = false) {
+    if (!state.image || state.isCleared || state.isPaused || state.pieces.length === 0) return;
+
+    const beforeSnap = captureUndoSnapshot();
     const visited = new Set();
     const groups = [];
     for (const piece of state.pieces) {
@@ -2627,10 +3736,21 @@
         if (m.x + state.pieceWidth > maxX) maxX = m.x + state.pieceWidth;
         if (m.y + state.pieceHeight > maxY) maxY = m.y + state.pieceHeight;
       }
-      groups.push({ members, minX, minY, width: maxX - minX, height: maxY - minY });
+      groups.push({
+        members,
+        minX,
+        minY,
+        width: maxX - minX,
+        height: maxY - minY,
+        colorMeta: members[0].colorMeta
+      });
     }
 
     if (groups.length === 0) return;
+
+    if (sortByColor) {
+      groups.sort((a, b) => compareColorMeta(a.colorMeta, b.colorMeta));
+    }
 
     const b = state.board;
     const margin = Math.max(10, Math.ceil(state.tabDepth) + 6);
@@ -2679,39 +3799,185 @@
       clampGroupToCanvas(group.members);
     });
 
+    pushUndoSnapshot(beforeSnap);
     playSnapSound(false);
     scheduleSaveSession();
     requestRender();
+  }
+
+  // =========================================================================
+  // 集中モード・一時停止・完成図プレビュー・ピーストレイ・モバイル回転
+  // =========================================================================
+  function setFocusMode(enabled) {
+    state.focusMode = Boolean(enabled);
+    if (appContainer) appContainer.classList.toggle('is-focus-mode', state.focusMode);
+    if (focusMiniBar) focusMiniBar.classList.toggle('hidden', !state.focusMode || !state.image);
+    if (focusModeBtn) focusModeBtn.classList.toggle('is-active', state.focusMode);
+    updateMobileQuickStatus();
+    requestAnimationFrame(resizeCanvas);
+  }
+
+  function setPaused(paused) {
+    if (!state.image || state.isCleared) {
+      state.isPaused = false;
+      if (pauseOverlay) pauseOverlay.classList.add('hidden');
+      return;
+    }
+    const next = Boolean(paused);
+    if (next === state.isPaused) return;
+    state.isPaused = next;
+
+    if (state.isPaused) {
+      stopTimer();
+      saveActiveSessionNow();
+      const lockedCount = state.pieces.filter((p) => p.locked).length;
+      if (pauseStatsText) {
+        pauseStatsText.textContent = `完成: ${lockedCount} / ${state.pieces.length} ／ 経過時間: ${formatTime(state.timer.elapsedSec)}`;
+      }
+      if (pauseOverlay) pauseOverlay.classList.remove('hidden');
+      if (pauseBtn) pauseBtn.classList.add('is-active');
+    } else {
+      if (pauseOverlay) pauseOverlay.classList.add('hidden');
+      if (pauseBtn) pauseBtn.classList.remove('is-active');
+      startTimer(state.timer.elapsedSec);
+    }
+    updateUndoBtn();
+  }
+
+  function syncPreviewFloating() {
+    if (!previewFloating) return;
+    const show = Boolean(state.image && !state.isCleared && !state.isPaused && (state.previewPinned || state.previewPeek));
+    previewFloating.classList.toggle('hidden', !show);
+    if (previewToggleBtn) previewToggleBtn.classList.toggle('is-active', state.previewPinned);
+  }
+
+  function setTrayOpen(open) {
+    state.trayOpen = Boolean(open && state.image && !state.isCleared);
+    if (pieceTray) pieceTray.classList.toggle('hidden', !state.trayOpen);
+    if (trayToggleBtn) trayToggleBtn.classList.toggle('is-active', state.trayOpen);
+    if (state.trayOpen) renderPieceTray();
+  }
+
+  function renderPieceTray() {
+    if (!pieceTrayList || !state.trayOpen) return;
+    pieceTrayList.innerHTML = '';
+
+    let items = state.pieces.filter((p) => !p.locked);
+    if (state.trayFilter === 'edge') {
+      items = items.filter((p) => p.isEdge);
+    } else if (state.trayFilter === 'color') {
+      items = [...items].sort((a, b) => compareColorMeta(a.colorMeta, b.colorMeta));
+    }
+
+    if (trayCountText) trayCountText.textContent = `(${items.length})`;
+
+    if (items.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'piece-tray-empty';
+      empty.textContent = '表示できる未配置ピースはありません';
+      pieceTrayList.appendChild(empty);
+      return;
+    }
+
+    for (const piece of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tray-piece-btn';
+      btn.title = 'クリックして盤面の近くへ呼び出す';
+
+      const thumbCanvas = document.createElement('canvas');
+      const maxDim = 52;
+      const scale = Math.min(maxDim / Math.max(1, piece.offWidth), maxDim / Math.max(1, piece.offHeight));
+      const tw = Math.max(1, Math.round(piece.offWidth * scale));
+      const th = Math.max(1, Math.round(piece.offHeight * scale));
+      thumbCanvas.width = tw;
+      thumbCanvas.height = th;
+      const tCtx = thumbCanvas.getContext('2d');
+      tCtx.drawImage(piece.canvas, 0, 0, tw, th);
+      btn.appendChild(thumbCanvas);
+
+      if (piece.isEdge) {
+        const dot = document.createElement('span');
+        dot.className = 'tray-piece-edge-dot';
+        dot.title = '枠ピース';
+        btn.appendChild(dot);
+      }
+
+      btn.addEventListener('click', () => focusPieceFromTray(piece));
+      pieceTrayList.appendChild(btn);
+    }
+  }
+
+  function focusPieceFromTray(piece) {
+    if (!piece || piece.locked || state.isCleared || state.isPaused) return;
+    ensureAudioContext();
+    pushUndoSnapshot(captureUndoSnapshot());
+
+    if (state.edgeOnly && !isPieceVisible(piece)) {
+      state.edgeOnly = false;
+      edgeOnlyToggle.checked = false;
+    }
+
+    const group = getGroupPieces(piece.groupId);
+    state.selectedGroupId = piece.groupId;
+
+    // 現在のビューポート中央付近へグループを引き寄せる
+    const viewCenter = screenToWorld(state.canvasWidth / 2, state.canvasHeight * 0.44);
+    const shiftX = viewCenter.x - (piece.x + state.pieceWidth / 2);
+    const shiftY = viewCenter.y - (piece.y + state.pieceHeight / 2);
+    for (const p of group) {
+      p.x += shiftX;
+      p.y += shiftY;
+    }
+    clampGroupToCanvas(group);
+    bringGroupToFront(group);
+    triggerSnapFlash(group);
+    playSnapSound(false);
+    scheduleSaveSession();
+    requestRender();
+  }
+
+  function rotateSelectedGroup() {
+    if (!state.rotationMode || !state.image || state.isCleared || state.isPaused) return;
+    let group = null;
+    if (state.selectedGroupId !== null) {
+      const candidate = getGroupPieces(state.selectedGroupId).filter((p) => !p.locked && isPieceVisible(p));
+      if (candidate.length > 0) group = candidate;
+    }
+    if (!group) {
+      // 最前面の未ロックピースをフォールバック対象にする
+      for (let i = state.pieces.length - 1; i >= 0; i--) {
+        const p = state.pieces[i];
+        if (!p.locked && isPieceVisible(p)) {
+          group = getGroupPieces(p.groupId);
+          state.selectedGroupId = p.groupId;
+          break;
+        }
+      }
+    }
+    if (group && group.length > 0) {
+      rotateGroup90(group);
+    }
   }
 
   /**
    * 1ピース・ヒント：未配置ピース1つと正解位置を金色に光らせる
    */
   function triggerHint() {
-    if (!state.image || state.isCleared || state.pieces.length === 0) return;
+    if (!state.image || state.isCleared || state.isPaused || state.pieces.length === 0) return;
 
     const candidates = state.pieces.filter((p) => !p.locked && isPieceVisible(p));
     if (candidates.length === 0) return;
 
     // すでにロック済みのピースに隣接するピースがあれば優先して選ぶ
-    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
     const adjacentToLocked = candidates.filter((p) =>
-      dirs.some(([dr, dc]) => {
-        const nr = p.row + dr;
-        const nc = p.col + dc;
-        return (
-          nr >= 0 &&
-          nr < state.rows &&
-          nc >= 0 &&
-          nc < state.cols &&
-          state.pieceByGrid[nr][nc].locked
-        );
-      })
+      getPieceNeighbors(p).some((nb) => nb.locked)
     );
     const pool = adjacentToLocked.length > 0 ? adjacentToLocked : candidates;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
 
     state.sessionStats.usedHint = true;
+    state.selectedGroupId = chosen.groupId;
     bringGroupToFront(getGroupPieces(chosen.groupId));
     state.activeHint = {
       piece: chosen,
@@ -2730,6 +3996,7 @@
     if (!state.rotationMode || state.isCleared || groupPieces.length === 0) return;
     if (groupPieces.some((p) => p.locked)) return;
 
+    pushUndoSnapshot(captureUndoSnapshot());
     let sumCx = 0;
     let sumCy = 0;
     const halfW = state.pieceWidth / 2;
@@ -3024,8 +4291,8 @@
     ) {
       return false;
     }
-    // 正確なジグソー形状のパス内判定
-    buildPiecePath(hitCtx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth);
+    // 正確なピース形状のパス内判定
+    buildPiecePath(hitCtx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth, piece);
     return hitCtx.isPointInPath(lx, ly);
   }
 
@@ -3049,7 +4316,7 @@
   }
 
   function onPointerDown(event) {
-    if (!state.image || state.pieces.length === 0) return;
+    if (!state.image || state.pieces.length === 0 || state.isPaused || (state.timelapse && state.timelapse.active)) return;
     if (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 1 && event.button !== 2) return;
 
     ensureAudioContext();
@@ -3105,6 +4372,8 @@
     }
 
     const groupPieces = getGroupPieces(targetPiece.groupId);
+    const dragSnapshot = captureUndoSnapshot();
+    state.selectedGroupId = targetPiece.groupId;
     bringGroupToFront(groupPieces);
 
     state.drag.active = true;
@@ -3115,6 +4384,7 @@
     state.drag.moved = false;
     state.drag.lastX = pos.x;
     state.drag.lastY = pos.y;
+    state.drag.startSnapshot = dragSnapshot;
 
     canvas.setPointerCapture(event.pointerId);
     canvas.style.cursor = 'grabbing';
@@ -3213,15 +4483,21 @@
 
     const droppedGroup = state.drag.groupPieces;
     const wasTap = !state.drag.moved;
+    const startSnapshot = state.drag.startSnapshot;
     state.drag.active = false;
     state.drag.pointerId = null;
     state.drag.groupPieces = [];
+    state.drag.startSnapshot = null;
     canvas.style.cursor = 'default';
 
     // 回転モード時は移動なしの短タップ／クリックでも90°回転
     if (state.rotationMode && wasTap && event.type === 'pointerup') {
       rotateGroup90(droppedGroup);
       return;
+    }
+
+    if (!wasTap && startSnapshot) {
+      pushUndoSnapshot(startSnapshot);
     }
 
     handleSnapAfterDrop(droppedGroup);
@@ -3265,22 +4541,39 @@
   }
 
   function lockGroupToBoard(groupPieces) {
-    let newlyLocked = 0;
+    const newlyLockedIds = [];
     for (const p of groupPieces) {
-      if (!p.locked) newlyLocked++;
+      if (!p.locked) newlyLockedIds.push(p.id);
       p.x = p.targetX;
       p.y = p.targetY;
       p.rotation = 0;
       p.locked = true;
     }
-    if (newlyLocked > 0) {
-      state.profile.totalPiecesPlaced = (state.profile.totalPiecesPlaced || 0) + newlyLocked;
-      savePlayerProfile();
+    if (newlyLockedIds.length > 0) {
+      state.placementHistory.push({
+        ids: newlyLockedIds,
+        elapsedSec: state.timer.elapsedSec
+      });
+      let firstTimeCount = 0;
+      for (const id of newlyLockedIds) {
+        if (!state.countedLockedIds.has(id)) {
+          state.countedLockedIds.add(id);
+          firstTimeCount++;
+        }
+      }
+      if (firstTimeCount > 0) {
+        state.profile.totalPiecesPlaced = (state.profile.totalPiecesPlaced || 0) + firstTimeCount;
+        savePlayerProfile();
+      }
+    }
+    if (groupPieces.some((p) => p.groupId === state.selectedGroupId)) {
+      state.selectedGroupId = null;
     }
     moveLockedPiecesToBack();
     triggerSnapFlash(groupPieces);
     playSnapSound(true);
     updateProgress();
+    if (state.trayOpen) renderPieceTray();
     checkClear();
   }
 
@@ -3299,14 +4592,7 @@
       }
     }
 
-    // 2. 隣接する別グループとの合体チェック（連鎖合体・回転一致も考慮）
-    const directions = [
-      { dr: -1, dc: 0 },
-      { dr: 1, dc: 0 },
-      { dr: 0, dc: -1 },
-      { dr: 0, dc: 1 }
-    ];
-
+    // 2. 隣接する別グループとの合体チェック（全形状・連鎖合体・回転一致も考慮）
     let currentGroupId = leader.groupId;
     let currentGroup = groupPieces;
     let mergedAny = false;
@@ -3322,19 +4608,14 @@
         const cos = Math.cos(rad);
         const sin = Math.sin(rad);
 
-        for (const dir of directions) {
-          const nr = piece.row + dir.dr;
-          const nc = piece.col + dir.dc;
-          if (nr < 0 || nr >= state.rows || nc < 0 || nc >= state.cols) continue;
-
-          const neighbor = state.pieceByGrid[nr][nc];
+        for (const neighbor of getPieceNeighbors(piece)) {
           if (!neighbor || neighbor.groupId === currentGroupId) continue;
           if (!isPieceVisible(neighbor)) continue;
           if ((neighbor.rotation || 0) !== pieceRot) continue;
 
-          // neighbor の現在位置から見た piece の理想位置（回転対応）
-          const baseDx = -dir.dc * state.pieceWidth;
-          const baseDy = -dir.dr * state.pieceHeight;
+          // neighbor の現在位置から見た piece の理想位置（全形状・回転対応）
+          const baseDx = piece.targetX - neighbor.targetX;
+          const baseDy = piece.targetY - neighbor.targetY;
           const rotDx = baseDx * cos - baseDy * sin;
           const rotDy = baseDx * sin + baseDy * cos;
           const expectedX = neighbor.x + rotDx;
@@ -3363,6 +4644,7 @@
                 p.groupId = targetGroupId;
               }
               currentGroupId = targetGroupId;
+              state.selectedGroupId = targetGroupId;
               currentGroup = getGroupPieces(currentGroupId);
               bringGroupToFront(currentGroup);
               clampGroupToCanvas(currentGroup);
@@ -3418,6 +4700,9 @@
 
     state.isCleared = true;
     state.activeHint = null;
+    state.previewPeek = false;
+    setTrayOpen(false);
+    syncPreviewFloating();
     stopTimer();
     clearActiveSession();
     playTools.classList.add('hidden');
@@ -3428,12 +4713,31 @@
       edgeOnlyToggle.checked = false;
     }
 
+    // デイリーお題の達成チェック＆戦績統計の更新
+    const dailyInfo = evaluateDailyClear();
+    recordStatsOnClear(state.rows, state.cols, state.timer.elapsedSec, dailyInfo);
+    state.undoStack = [];
+    updateUndoBtn();
+
     clearPieces.textContent = String(state.pieces.length);
     clearTime.textContent = formatTime(state.timer.elapsedSec);
     updateClearRecordDisplay(recordClearForCurrentImage(state.rows, state.cols, state.timer.elapsedSec));
-    const expResult = awardPuzzleClearExp(state.rows, state.cols);
+    const expResult = awardPuzzleClearExp(state.rows, state.cols, dailyInfo);
     updateClearExpDisplay(expResult);
     evaluateAchievementsOnClear(state.rows, state.cols, state.timer.elapsedSec);
+
+    const currentEntry = state.savedImages.find((item) => item.id === state.currentImageId);
+    state.lastClearSummary = {
+      imageName: currentEntry ? currentEntry.name : 'ツギノマ作品',
+      rows: state.rows,
+      cols: state.cols,
+      pieces: state.pieces.length,
+      shapeName: getShapeMeta(state.shapeType).name,
+      elapsedSec: state.timer.elapsedSec,
+      diff: expResult.diff,
+      level: state.profile.level,
+      rankTitle: getRankTitleForLevel(state.profile.level)
+    };
 
     startClearKintsugiAnimation();
     playClearFanfare();
@@ -3448,6 +4752,148 @@
     }, 900);
 
     requestRender();
+  }
+
+  // =========================================================================
+  // クリア後タイムラプス再生 & 記念シェア画像出力
+  // =========================================================================
+  function startTimelapseReplay() {
+    if (!state.image || !state.isCleared || state.pieces.length === 0) return;
+
+    let steps = state.placementHistory.filter((s) => Array.isArray(s.ids) && s.ids.length > 0);
+    if (steps.length === 0) {
+      const sorted = [...state.pieces].sort((a, b) => a.id - b.id);
+      steps = sorted.map((p) => ({ ids: [p.id], elapsedSec: 0 }));
+    }
+
+    const totalPlayMs = Math.max(1800, Math.min(4800, steps.length * 160));
+    const stepMs = totalPlayMs / steps.length;
+
+    clearOverlay.classList.add('hidden');
+    levelUpOverlay.classList.add('hidden');
+    resetView();
+    if (timelapseBanner) timelapseBanner.classList.remove('hidden');
+    if (timelapseStatusText) timelapseStatusText.textContent = '完成タイムラプス再生中...';
+
+    state.timelapse = {
+      active: true,
+      startTime: performance.now(),
+      steps,
+      stepMs,
+      totalPlayMs,
+      holdMs: 1100
+    };
+    requestRender();
+  }
+
+  function stopTimelapseReplay(reopenClear = true) {
+    if (!state.timelapse) return;
+    state.timelapse = null;
+    if (timelapseBanner) timelapseBanner.classList.add('hidden');
+    if (reopenClear && state.isCleared) {
+      clearOverlay.classList.remove('hidden');
+    }
+    requestRender();
+  }
+
+  function downloadShareImage() {
+    if (!state.image || !state.lastClearSummary) return;
+
+    const summary = state.lastClearSummary;
+    const cardW = 1200;
+    const cardH = 900;
+    const c = document.createElement('canvas');
+    c.width = cardW;
+    c.height = cardH;
+    const sCtx = c.getContext('2d');
+
+    // 背景：和モダン墨色グラデーション
+    const bgGrad = sCtx.createRadialGradient(cardW * 0.5, cardH * 0.42, 60, cardW * 0.5, cardH * 0.5, 760);
+    bgGrad.addColorStop(0, '#1e222e');
+    bgGrad.addColorStop(0.65, '#12141b');
+    bgGrad.addColorStop(1, '#090a0e');
+    sCtx.fillStyle = bgGrad;
+    sCtx.fillRect(0, 0, cardW, cardH);
+
+    // 外枠：金継ぎ二重罫線
+    sCtx.strokeStyle = 'rgba(226, 190, 114, 0.55)';
+    sCtx.lineWidth = 3;
+    sCtx.strokeRect(24, 24, cardW - 48, cardH - 48);
+    sCtx.strokeStyle = 'rgba(226, 190, 114, 0.22)';
+    sCtx.lineWidth = 1.5;
+    sCtx.strokeRect(36, 36, cardW - 72, cardH - 72);
+
+    // ヘッダータイトル
+    sCtx.fillStyle = '#e2be72';
+    sCtx.font = '700 28px "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif';
+    sCtx.textAlign = 'center';
+    sCtx.fillText('✦  ツギノマ  —  TUGINOMA  ✦', cardW / 2, 86);
+
+    // 完成画像の配置エリア
+    const frameX = 110;
+    const frameY = 116;
+    const frameMaxW = cardW - 220;
+    const frameMaxH = 540;
+    const imgRatio = state.image.naturalWidth / state.image.naturalHeight;
+    let drawW = frameMaxW;
+    let drawH = drawW / imgRatio;
+    if (drawH > frameMaxH) {
+      drawH = frameMaxH;
+      drawW = drawH * imgRatio;
+    }
+    const drawX = frameX + (frameMaxW - drawW) / 2;
+    const drawY = frameY + (frameMaxH - drawH) / 2;
+
+    // 影＆完成図描画
+    sCtx.save();
+    sCtx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+    sCtx.shadowBlur = 28;
+    sCtx.shadowOffsetY = 10;
+    sCtx.drawImage(state.image, drawX, drawY, drawW, drawH);
+    sCtx.restore();
+
+    // 完成図の金縁フレーム
+    sCtx.strokeStyle = '#f3d285';
+    sCtx.lineWidth = 4;
+    sCtx.strokeRect(drawX - 2, drawY - 2, drawW + 4, drawH + 4);
+
+    // フッター情報エリア
+    const infoY = 708;
+    sCtx.fillStyle = '#f3ede0';
+    sCtx.font = '700 26px -apple-system, BlinkMacSystemFont, "Yu Gothic UI", sans-serif';
+    const titleStr = summary.imageName.length > 28 ? `${summary.imageName.slice(0, 28)}…` : summary.imageName;
+    sCtx.fillText(titleStr, cardW / 2, infoY);
+
+    sCtx.fillStyle = '#e2be72';
+    sCtx.font = '700 22px -apple-system, BlinkMacSystemFont, "Yu Gothic UI", sans-serif';
+    sCtx.fillText(
+      `${summary.rows}×${summary.cols}（${summary.pieces}ピース・${summary.shapeName}）   ／   クリア時間 ${formatTime(summary.elapsedSec)}   ／   難易度 ${summary.diff.rank} ${summary.diff.starText}`,
+      cardW / 2,
+      infoY + 42
+    );
+
+    const bonusSummary = summary.diff.bonuses && summary.diff.bonuses.length > 0
+      ? summary.diff.bonuses.join(' ・ ')
+      : '標準ルールクリア';
+    sCtx.fillStyle = '#a39c8e';
+    sCtx.font = '500 17px -apple-system, BlinkMacSystemFont, "Yu Gothic UI", sans-serif';
+    sCtx.fillText(bonusSummary, cardW / 2, infoY + 80);
+
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+    sCtx.fillStyle = 'rgba(226, 190, 114, 0.72)';
+    sCtx.font = '600 16px -apple-system, BlinkMacSystemFont, "Yu Gothic UI", sans-serif';
+    sCtx.fillText(`Lv.${summary.level} ${summary.rankTitle}   |   ${dateStr}`, cardW / 2, infoY + 116);
+
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
+    const link = document.createElement('a');
+    link.href = c.toDataURL('image/png');
+    link.download = `TuginoMA_clear_${stamp}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showAppToast('記念画像を保存しました', 'success');
   }
 
   // =========================================================================
@@ -3480,9 +4926,9 @@
     ctx.fillRect(b.x, b.y, b.width, b.height);
 
     // ガイド画像（透過完成図）の描画
-    if (state.showGuide) {
+    if (state.showGuide || (state.timelapse && state.timelapse.active)) {
       ctx.save();
-      ctx.globalAlpha = 0.24;
+      ctx.globalAlpha = state.timelapse && state.timelapse.active ? 0.14 : state.guideOpacity;
       ctx.drawImage(state.image, b.x, b.y, b.width, b.height);
       ctx.restore();
     }
@@ -3492,6 +4938,62 @@
     ctx.lineWidth = state.isCleared ? 2.5 : 1.5;
     ctx.strokeRect(b.x, b.y, b.width, b.height);
     ctx.restore();
+
+    const currentTime = now || performance.now();
+
+    // タイムラプス再生モードの専用描画
+    if (state.timelapse && state.timelapse.active) {
+      const tl = state.timelapse;
+      const elapsed = currentTime - tl.startTime;
+      if (elapsed >= tl.totalPlayMs + tl.holdMs) {
+        ctx.restore();
+        stopTimelapseReplay(true);
+        return;
+      }
+
+      const shownSteps = Math.min(tl.steps.length, Math.floor(elapsed / tl.stepMs) + 1);
+      const visibleIds = new Set();
+      let latestIds = new Set();
+      for (let i = 0; i < shownSteps; i++) {
+        const stepIds = tl.steps[i].ids;
+        for (const id of stepIds) visibleIds.add(id);
+        if (i === shownSteps - 1) latestIds = new Set(stepIds);
+      }
+
+      if (timelapseStatusText) {
+        timelapseStatusText.textContent =
+          elapsed < tl.totalPlayMs
+            ? `完成タイムラプス再生中 (${visibleIds.size} / ${state.pieces.length})`
+            : 'パズル完成！';
+      }
+
+      for (const piece of state.pieces) {
+        if (!visibleIds.has(piece.id)) continue;
+        ctx.drawImage(
+          piece.canvas,
+          piece.targetX - state.pad,
+          piece.targetY - state.pad,
+          piece.offWidth,
+          piece.offHeight
+        );
+        if (latestIds.has(piece.id) && elapsed < tl.totalPlayMs) {
+          const stepLocal = (elapsed % tl.stepMs) / tl.stepMs;
+          const flashAlpha = (1 - stepLocal) * 0.55;
+          ctx.save();
+          buildPiecePath(ctx, piece.targetX, piece.targetY, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth, piece);
+          ctx.fillStyle = `rgba(248, 224, 152, ${flashAlpha.toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 244, 196, ${(flashAlpha * 1.4).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+      requestRender();
+      return;
+    }
 
     // 2. 各ピースの描画
     const draggedSet = state.drag.active ? new Set(state.drag.groupPieces) : null;
@@ -3527,7 +5029,7 @@
 
       // 枠強調ON時は透過部分にも薄い下地を敷き、重なったピースの形状を視認しやすくする
       if (state.emphasizeOutline && !state.isCleared) {
-        buildPiecePath(ctx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth);
+        buildPiecePath(ctx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth, piece);
         ctx.fillStyle = piece.locked
           ? 'rgba(226, 190, 114, 0.07)'
           : isDragged
@@ -3545,6 +5047,17 @@
       );
       ctx.restore();
 
+      // 陶片カットモードでロックされたピースはほのかな金継ぎラインを描画
+      if (state.shapeType === 'kintsugi' && piece.locked && !state.isCleared) {
+        ctx.save();
+        buildPiecePath(ctx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth, piece);
+        ctx.strokeStyle = 'rgba(243, 210, 133, 0.52)';
+        ctx.lineWidth = 1.4;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // 枠強調ON時の高コントラスト輪郭線（暗い画像・明るい画像・透過画像のいずれでも見やすい二重線）
       if (state.emphasizeOutline && !state.isCleared) {
         ctx.save();
@@ -3553,7 +5066,7 @@
           ctx.rotate(rotRad);
           ctx.translate(-cx, -cy);
         }
-        buildPiecePath(ctx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth);
+        buildPiecePath(ctx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth, piece);
         ctx.lineJoin = 'round';
         if (piece.locked) {
           ctx.strokeStyle = 'rgba(226, 190, 114, 0.48)';
@@ -3570,8 +5083,6 @@
         ctx.restore();
       }
     }
-
-    const currentTime = now || performance.now();
 
     // 3. スナップ時のフラッシュ演出描画
     if (state.snapFlashes.length > 0) {
@@ -3592,7 +5103,7 @@
             ctx.rotate((p.rotation * Math.PI) / 180);
             ctx.translate(-cx, -cy);
           }
-          buildPiecePath(ctx, p.x, p.y, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth);
+          buildPiecePath(ctx, p.x, p.y, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth, p);
           ctx.fillStyle = flash.gold
             ? `rgba(248, 220, 132, ${(alpha * 0.95).toFixed(3)})`
             : `rgba(255, 246, 209, ${alpha.toFixed(3)})`;
@@ -3660,7 +5171,7 @@
 
         // 盤面上の正解位置を金色に発光
         ctx.save();
-        buildPiecePath(ctx, p.targetX, p.targetY, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth);
+        buildPiecePath(ctx, p.targetX, p.targetY, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth, p);
         ctx.fillStyle = `rgba(243, 210, 133, ${(alpha * 0.28).toFixed(3)})`;
         ctx.fill();
         ctx.strokeStyle = `rgba(255, 243, 196, ${(alpha * 0.95).toFixed(3)})`;
@@ -3679,7 +5190,7 @@
           ctx.rotate((p.rotation * Math.PI) / 180);
           ctx.translate(-pcx, -pcy);
         }
-        buildPiecePath(ctx, p.x, p.y, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth);
+        buildPiecePath(ctx, p.x, p.y, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth, p);
         ctx.strokeStyle = `rgba(255, 243, 196, ${(alpha * 0.95).toFixed(3)})`;
         ctx.lineWidth = 3.2;
         ctx.shadowColor = 'rgba(243, 210, 133, 0.95)';
@@ -3720,7 +5231,7 @@
           ctx.shadowColor = 'rgba(243, 210, 133, 0.95)';
           ctx.shadowBlur = 16;
           for (const p of state.pieces) {
-            buildPiecePath(ctx, p.targetX, p.targetY, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth);
+            buildPiecePath(ctx, p.targetX, p.targetY, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth, p);
             ctx.stroke();
           }
           ctx.restore();
@@ -3918,14 +5429,15 @@
 
   function updateSavedCountUi() {
     const count = state.savedImages.length;
-    const canExport = count > 0 || state.profile.totalExp > 0;
     savedCountBadge.textContent = String(count);
-    exportSaveBtn.disabled = !canExport;
+    if (randomChallengeBtn) randomChallengeBtn.disabled = count === 0;
     emptyGalleryBtn.classList.toggle('hidden', count === 0);
+    if (emptyRandomBtn) emptyRandomBtn.classList.toggle('hidden', count === 0);
     if (count > 0) {
       emptyGalleryBtn.textContent = `保存済みから挑戦 (${count})`;
     }
     updateSettingsUi();
+    renderDailyChallengeCard();
   }
 
   function updateSettingsUi() {
@@ -3933,13 +5445,13 @@
     const { level, totalExp } = state.profile;
     const canExport = imgCount > 0 || totalExp > 0;
     settingsExportBtn.disabled = !canExport;
-    exportSaveBtn.disabled = !canExport;
     resetImagesBtn.disabled = imgCount === 0;
     resetLevelBtn.disabled = level <= 1 && totalExp <= 0;
     settingsImagesSummary.textContent = `保存済み画像: ${imgCount}件`;
     settingsLevelSummary.textContent = `現在: Lv.${level}（${getRankTitleForLevel(level)} ／ 累計 ${totalExp} EXP）`;
     if (snapSoundSelect) snapSoundSelect.value = state.profile.snapSound || 'classic';
     if (rotateSoundSelect) rotateSoundSelect.value = state.profile.rotateSound || 'tick';
+    syncSoundUi();
   }
 
   function openSettings() {
@@ -3954,9 +5466,13 @@
 
   async function resetAllSavedImages() {
     if (state.savedImages.length === 0) return;
-    if (!confirm(`取り込んだ画像（${state.savedImages.length}件）とすべてのクリア記録をリセットしますか？\nこの操作は元に戻せません。`)) {
-      return;
-    }
+    const confirmed = await showConfirmDialog({
+      title: '取り込んだ画像のリセット',
+      message: `取り込んだ画像（${state.savedImages.length}件）とすべてのクリア記録をリセットしますか？\nこの操作は元に戻せません。`,
+      confirmText: 'リセットする',
+      danger: true
+    });
+    if (!confirmed) return;
 
     await dbClearImages();
     state.savedImages = [];
@@ -3966,14 +5482,18 @@
     if (!galleryOverlay.classList.contains('hidden')) {
       renderGallery();
     }
-    alert('取り込んだ画像とクリア記録をリセットしました。');
+    showAppToast('取り込んだ画像とクリア記録をリセットしました', 'success');
   }
 
-  function resetPlayerLevel() {
+  async function resetPlayerLevel() {
     if (state.profile.level <= 1 && state.profile.totalExp <= 0) return;
-    if (!confirm(`現在のレベル（Lv.${state.profile.level} ／ 累計 ${state.profile.totalExp} EXP）を Lv.1 にリセットしますか？\nこの操作は元に戻せません。`)) {
-      return;
-    }
+    const confirmed = await showConfirmDialog({
+      title: 'レベルのリセット',
+      message: `現在のレベル（Lv.${state.profile.level} ／ 累計 ${state.profile.totalExp} EXP）を Lv.1 にリセットしますか？\nこの操作は元に戻せません。`,
+      confirmText: 'リセットする',
+      danger: true
+    });
+    if (!confirmed) return;
 
     state.profile = {
       level: 1,
@@ -3985,16 +5505,34 @@
       goldSnapEffect: state.profile.goldSnapEffect !== false,
       snapSound: state.profile.snapSound || 'classic',
       rotateSound: state.profile.rotateSound || 'tick',
-      achievements: state.profile.achievements || []
+      soundVolume: state.profile.soundVolume !== undefined ? state.profile.soundVolume : 0.8,
+      guideOpacity: state.profile.guideOpacity !== undefined ? state.profile.guideOpacity : 0.24,
+      dailyStreak: state.profile.dailyStreak || 0,
+      lastDailyDate: state.profile.lastDailyDate || '',
+      achievements: state.profile.achievements || [],
+      stats: normalizeStats(state.profile.stats)
     };
     savePlayerProfile();
     updateLevelUi();
     updateAchievementsUi();
-    alert('レベルと経験値をリセットしました。');
+    showAppToast('レベルと経験値をリセットしました', 'success');
   }
 
   function resetToEmptyState() {
     stopTimer();
+    stopTimelapseReplay(false);
+    setPaused(false);
+    setFocusMode(false);
+    setTrayOpen(false);
+    state.previewPinned = false;
+    state.previewPeek = false;
+    state.activeDaily = null;
+    state.selectedGroupId = null;
+    state.lastClearSummary = null;
+    state.placementHistory = [];
+    state.undoStack = [];
+    state.countedLockedIds = new Set();
+    updateUndoBtn();
     state.image = null;
     state.imageComplexity = null;
     state.currentImageId = null;
@@ -4016,17 +5554,20 @@
     emptyOverlay.classList.remove('hidden');
     zoomControls.classList.add('hidden');
     playTools.classList.add('hidden');
+    syncPreviewFloating();
     updateDifficultyBadge();
     updateResumeButtonUi();
     updateMobileQuickStatus();
+    renderDailyChallengeCard();
     resetView();
     requestRender();
   }
 
-  function playSavedImage(id, presetRows, presetCols) {
+  function playSavedImage(id, presetRows, presetCols, dailyContext = null) {
     const entry = state.savedImages.find((item) => item.id === id);
     if (!entry) return;
 
+    state.activeDaily = dailyContext || null;
     if (Number.isInteger(presetRows) && Number.isInteger(presetCols)) {
       rowsInput.value = String(clampInt(presetRows, MIN_GRID, MAX_GRID));
       colsInput.value = String(clampInt(presetCols, MIN_GRID, MAX_GRID));
@@ -4045,18 +5586,30 @@
       createPuzzle();
     };
     img.onerror = () => {
-      alert('保存済み画像の読み込みに失敗しました。');
+      showAppToast('保存済み画像の読み込みに失敗しました', 'error');
     };
     img.src = entry.dataUrl;
+  }
+
+  async function toggleImageFavorite(id) {
+    const entry = state.savedImages.find((item) => item.id === id);
+    if (!entry) return;
+    entry.favorite = !entry.favorite;
+    await dbPutImage(entry);
+    renderGallery();
   }
 
   async function deleteSavedImage(id) {
     const entry = state.savedImages.find((item) => item.id === id);
     if (!entry) return;
 
-    if (!confirm(`「${entry.name}」とこの画像のクリア記録を削除しますか？`)) {
-      return;
-    }
+    const confirmed = await showConfirmDialog({
+      title: '画像の削除',
+      message: `「${entry.name}」とこの画像のクリア記録を削除しますか？`,
+      confirmText: '削除する',
+      danger: true
+    });
+    if (!confirmed) return;
 
     await dbDeleteImage(id);
     state.savedImages = state.savedImages.filter((item) => item.id !== id);
@@ -4070,6 +5623,12 @@
       resetToEmptyState();
     }
     renderGallery();
+    showAppToast(`「${entry.name}」を削除しました`);
+  }
+
+  function getEntryTotalClears(entry) {
+    if (!entry || !entry.records) return 0;
+    return Object.values(entry.records).reduce((sum, rec) => sum + (rec.clearCount || 0), 0);
   }
 
   function renderGallery() {
@@ -4083,14 +5642,50 @@
       return;
     }
 
-    const sorted = [...state.savedImages].sort(
-      (a, b) => (b.lastPlayedAt || b.createdAt || 0) - (a.lastPlayedAt || a.createdAt || 0)
-    );
+    const query = (state.galleryFilter.query || '').trim().toLowerCase();
+    const favOnly = Boolean(state.galleryFilter.favOnly);
+    const sortKey = state.galleryFilter.sort || 'recent';
+
+    let filtered = state.savedImages.filter((entry) => {
+      if (favOnly && !entry.favorite) return false;
+      if (query && !(entry.name || '').toLowerCase().includes(query)) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'gallery-empty';
+      empty.textContent = '条件に一致する画像がありません。検索条件やお気に入りフィルタを変更してください。';
+      galleryList.appendChild(empty);
+      return;
+    }
+
+    const sorted = [...filtered].sort((a, b) => {
+      if (Boolean(a.favorite) !== Boolean(b.favorite)) {
+        return a.favorite ? -1 : 1;
+      }
+      if (sortKey === 'newest') {
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      }
+      if (sortKey === 'clears') {
+        const diff = getEntryTotalClears(b) - getEntryTotalClears(a);
+        if (diff !== 0) return diff;
+      }
+      if (sortKey === 'uncleared') {
+        const aCleared = getEntryTotalClears(a) > 0 ? 1 : 0;
+        const bCleared = getEntryTotalClears(b) > 0 ? 1 : 0;
+        if (aCleared !== bCleared) return aCleared - bCleared;
+      }
+      if (sortKey === 'name') {
+        return (a.name || '').localeCompare(b.name || '', 'ja');
+      }
+      return (b.lastPlayedAt || b.createdAt || 0) - (a.lastPlayedAt || a.createdAt || 0);
+    });
 
     for (const entry of sorted) {
       const isActive = entry.id === state.currentImageId;
       const item = document.createElement('div');
-      item.className = `gallery-item${isActive ? ' is-active' : ''}`;
+      item.className = `gallery-item${isActive ? ' is-active' : ''}${entry.favorite ? ' is-favorite' : ''}`;
 
       const thumb = document.createElement('img');
       thumb.className = 'gallery-thumb';
@@ -4120,6 +5715,32 @@
       const actions = document.createElement('div');
       actions.className = 'gallery-item-actions';
 
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = `fav-star-btn${entry.favorite ? ' is-fav' : ''}`;
+      favBtn.textContent = entry.favorite ? '★' : '☆';
+      favBtn.title = entry.favorite ? 'お気に入りを解除' : 'お気に入りに登録';
+      favBtn.setAttribute('aria-pressed', String(Boolean(entry.favorite)));
+      favBtn.addEventListener('click', () => toggleImageFavorite(entry.id));
+
+      const viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className = 'btn btn-secondary btn-sm';
+      viewBtn.textContent = '鑑賞';
+      viewBtn.title = '和風額縁ビューアで鑑賞';
+      viewBtn.addEventListener('click', () => {
+        const totalClears = getEntryTotalClears(entry);
+        const recs = getSortedRecords(entry.records);
+        const bestMeta = recs.length > 0
+          ? `クリア記録 ${recs.length}種（計${totalClears}回） ／ 最大 ${recs[recs.length - 1].pieces}ピース`
+          : '未クリア作品';
+        openArtworkViewer({
+          title: entry.name,
+          imageUrl: entry.dataUrl,
+          meta: bestMeta
+        });
+      });
+
       const playBtn = document.createElement('button');
       playBtn.type = 'button';
       playBtn.className = 'btn btn-accent btn-sm';
@@ -4137,6 +5758,8 @@
         deleteSavedImage(entry.id);
       });
 
+      actions.appendChild(favBtn);
+      actions.appendChild(viewBtn);
       actions.appendChild(playBtn);
       actions.appendChild(deleteBtn);
       head.appendChild(nameWrap);
@@ -4201,7 +5824,7 @@
 
   function exportSaveData() {
     if (state.savedImages.length === 0 && state.profile.totalExp === 0) {
-      alert('出力する保存データがありません。');
+      showAppToast('出力する保存データがありません', 'error');
       return;
     }
 
@@ -4211,7 +5834,7 @@
 
     const payload = {
       app: 'TuginoMA',
-      version: 1,
+      version: 2,
       exportedAt: now.toISOString(),
       profile: state.profile,
       images: state.savedImages
@@ -4226,6 +5849,7 @@
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showAppToast('セーブデータを出力しました', 'success');
   }
 
   function sanitizeImportedRecords(rawRecords) {
@@ -4283,12 +5907,12 @@
       try {
         parsed = JSON.parse(e.target.result);
       } catch {
-        alert('JSONファイルの形式が正しくありません。');
+        showAppToast('JSONファイルの形式が正しくありません', 'error');
         return;
       }
 
       if (!parsed || (parsed.app !== 'TuginoMA' && parsed.app !== 'tsuginoma' && parsed.app !== 'jigsaw_puzzle') || !Array.isArray(parsed.images)) {
-        alert('ツギノマのセーブデータではありません。');
+        showAppToast('ツギノマのセーブデータではありません', 'error');
         return;
       }
 
@@ -4307,6 +5931,7 @@
 
         if (existing) {
           existing.records = mergeRecords(existing.records, incomingRecords);
+          existing.favorite = Boolean(existing.favorite || raw.favorite);
           existing.lastPlayedAt = Math.max(existing.lastPlayedAt || 0, Number(raw.lastPlayedAt) || 0);
           await dbPutImage(existing);
           mergedCount++;
@@ -4319,6 +5944,8 @@
                 : `img_${now}_${Math.random().toString(36).slice(2, 8)}`,
             hash,
             name: typeof raw.name === 'string' && raw.name.trim() ? raw.name : '画像',
+            favorite: Boolean(raw.favorite),
+            isSample: Boolean(raw.isSample),
             dataUrl: raw.dataUrl,
             thumbnailUrl:
               typeof raw.thumbnailUrl === 'string' && raw.thumbnailUrl.startsWith('data:image/')
@@ -4342,11 +5969,39 @@
           ? parsed.profile.achievements.filter((x) => typeof x === 'string')
           : [];
         const mergedAch = Array.from(new Set([...(state.profile.achievements || []), ...incAch]));
+        const curStats = normalizeStats(state.profile.stats);
+        const incStats = normalizeStats(parsed.profile.stats);
+        const mergedStats = {
+          totalPlaySec: Math.max(curStats.totalPlaySec, incStats.totalPlaySec),
+          fastestClearSec:
+            curStats.fastestClearSec === null
+              ? incStats.fastestClearSec
+              : incStats.fastestClearSec === null
+                ? curStats.fastestClearSec
+                : Math.min(curStats.fastestClearSec, incStats.fastestClearSec),
+          fastestClearMeta:
+            curStats.fastestClearSec === null || (incStats.fastestClearSec !== null && incStats.fastestClearSec < curStats.fastestClearSec)
+              ? incStats.fastestClearMeta
+              : curStats.fastestClearMeta,
+          maxPiecesCleared: Math.max(curStats.maxPiecesCleared, incStats.maxPiecesCleared),
+          bestDailyStreak: Math.max(curStats.bestDailyStreak, incStats.bestDailyStreak),
+          shapeClears: {
+            jigsaw: Math.max(curStats.shapeClears.jigsaw, incStats.shapeClears.jigsaw),
+            square: Math.max(curStats.shapeClears.square, incStats.shapeClears.square),
+            hex: Math.max(curStats.shapeClears.hex, incStats.shapeClears.hex),
+            kintsugi: Math.max(curStats.shapeClears.kintsugi, incStats.shapeClears.kintsugi)
+          },
+          rotationClears: Math.max(curStats.rotationClears, incStats.rotationClears),
+          noGuideClears: Math.max(curStats.noGuideClears, incStats.noGuideClears),
+          noHintClears: Math.max(curStats.noHintClears, incStats.noHintClears),
+          dailyClears: Math.max(curStats.dailyClears, incStats.dailyClears)
+        };
 
         if (
           incExp > state.profile.totalExp ||
           incPieces > (state.profile.totalPiecesPlaced || 0) ||
-          mergedAch.length > (state.profile.achievements || []).length
+          mergedAch.length > (state.profile.achievements || []).length ||
+          mergedStats.totalPlaySec > curStats.totalPlaySec
         ) {
           const finalTotalExp = Math.max(state.profile.totalExp, incExp);
           const derived = deriveLevelStateFromTotalExp(finalTotalExp);
@@ -4360,8 +6015,19 @@
             goldSnapEffect: parsed.profile.goldSnapEffect !== undefined ? Boolean(parsed.profile.goldSnapEffect) : state.profile.goldSnapEffect,
             snapSound: typeof parsed.profile.snapSound === 'string' ? parsed.profile.snapSound : state.profile.snapSound,
             rotateSound: typeof parsed.profile.rotateSound === 'string' ? parsed.profile.rotateSound : state.profile.rotateSound,
-            achievements: mergedAch
+            soundVolume: Number.isFinite(parsed.profile.soundVolume) ? Math.max(0, Math.min(1, parsed.profile.soundVolume)) : state.profile.soundVolume,
+            guideOpacity: Number.isFinite(parsed.profile.guideOpacity) ? Math.max(0.08, Math.min(0.65, parsed.profile.guideOpacity)) : state.profile.guideOpacity,
+            dailyStreak: Math.max(state.profile.dailyStreak || 0, parseInt(parsed.profile.dailyStreak, 10) || 0),
+            lastDailyDate: typeof parsed.profile.lastDailyDate === 'string' && parsed.profile.lastDailyDate > (state.profile.lastDailyDate || '')
+              ? parsed.profile.lastDailyDate
+              : (state.profile.lastDailyDate || ''),
+            achievements: mergedAch,
+            stats: mergedStats
           };
+          state.soundVolume = state.profile.soundVolume;
+          state.guideOpacity = state.profile.guideOpacity;
+          syncSoundUi();
+          syncGuideUi();
           savePlayerProfile();
           updateLevelUi();
           updateAchievementsUi();
@@ -4373,17 +6039,17 @@
       renderGallery();
 
       if (addedCount === 0 && mergedCount === 0 && !profileUpdated) {
-        alert('読み込める新しいセーブデータが見つかりませんでした。');
+        showAppToast('読み込める新しいセーブデータが見つかりませんでした', 'info');
       } else {
         const parts = [`新規追加: ${addedCount}件`, `既存統合: ${mergedCount}件`];
         if (profileUpdated) {
-          parts.push(`レベル復元: Lv.${state.profile.level}`);
+          parts.push(`Lv.${state.profile.level}`);
         }
-        alert(`セーブデータを読み込みました（${parts.join(' ／ ')}）`);
+        showAppToast(`セーブデータを読み込みました（${parts.join(' ／ ')}）`, 'success');
       }
     };
     reader.onerror = () => {
-      alert('セーブデータの読み込みに失敗しました。');
+      showAppToast('セーブデータの読み込みに失敗しました', 'error');
     };
     reader.readAsText(file);
   }
@@ -4806,8 +6472,9 @@
     return c.toDataURL('image/png');
   }
 
-  function loadSampleArtwork(artwork) {
+  function loadSampleArtwork(artwork, dailyContext = null) {
     ensureAudioContext();
+    state.activeDaily = dailyContext || null;
     const dataUrl = generateSampleArtworkDataUrl(artwork, 960, 720);
     const img = new Image();
     img.onload = async () => {
@@ -4822,6 +6489,7 @@
           id: `img_${now}_${Math.random().toString(36).slice(2, 8)}`,
           hash,
           name: `${artwork.name}（サンプル）`,
+          isSample: true,
           dataUrl,
           thumbnailUrl: createThumbnailDataUrl(img),
           createdAt: now,
@@ -4842,6 +6510,182 @@
       createPuzzle();
     };
     img.src = dataUrl;
+  }
+
+  // =========================================================================
+  // デイリーお題（日替わりチャレンジ & 連続達成ストリーク）
+  // =========================================================================
+  function getTodayDateKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function isYesterdayKey(prevKey, todayKey) {
+    if (!prevKey || !todayKey) return false;
+    const [py, pm, pd] = prevKey.split('-').map(Number);
+    const [ty, tm, td] = todayKey.split('-').map(Number);
+    if (!py || !ty) return false;
+    const prevDate = new Date(py, pm - 1, pd);
+    const todayDate = new Date(ty, tm - 1, td);
+    const diffDays = Math.round((todayDate - prevDate) / 86400000);
+    return diffDays === 1;
+  }
+
+  function isSampleImageEntry(entry) {
+    return Boolean(
+      entry &&
+        (entry.isSample || (typeof entry.name === 'string' && entry.name.endsWith('（サンプル）')))
+    );
+  }
+
+  function getDailyChallenge(dateKey = getTodayDateKey()) {
+    let h = 2166136261;
+    for (let i = 0; i < dateKey.length; i++) {
+      h ^= dateKey.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const rand = createSeededRandom(h >>> 0);
+
+    // ユーザーが保存した画像（サンプル以外）がある場合は必ずその中から選択
+    const userSavedImages = state.savedImages.filter((item) => !isSampleImageEntry(item));
+    let savedImage = null;
+    let artwork = null;
+    if (userSavedImages.length > 0) {
+      const sortedSaved = [...userSavedImages].sort((a, b) => (a.id || '').localeCompare(b.id || ''));
+      savedImage = sortedSaved[Math.floor(rand() * sortedSaved.length)] || sortedSaved[0];
+    } else {
+      const pool = SAMPLE_ARTWORKS.filter((a) => !a.requiresAllAchievements || isAllAchievementsUnlocked());
+      artwork = pool[Math.floor(rand() * pool.length)] || SAMPLE_ARTWORKS[0];
+    }
+
+    const grids = [
+      { rows: 4, cols: 4 },
+      { rows: 5, cols: 4 },
+      { rows: 5, cols: 5 },
+      { rows: 6, cols: 5 },
+      { rows: 6, cols: 6 }
+    ];
+    const grid = grids[Math.floor(rand() * grids.length)];
+    const shape = PIECE_SHAPES[Math.floor(rand() * PIECE_SHAPES.length)];
+    const conditions = [
+      { id: 'rotation', label: '回転あり', rotation: true, noGuide: false, noHint: false },
+      { id: 'no_guide', label: 'ガイドOFF挑戦', rotation: false, noGuide: true, noHint: false },
+      { id: 'no_hint', label: 'ノーヒント挑戦', rotation: false, noGuide: false, noHint: true },
+      { id: 'standard', label: '標準ルール', rotation: false, noGuide: false, noHint: false }
+    ];
+    const condition = conditions[Math.floor(rand() * conditions.length)];
+
+    return {
+      dateKey,
+      savedImage,
+      artwork,
+      title: savedImage ? savedImage.name : artwork.name,
+      rows: grid.rows,
+      cols: grid.cols,
+      shape,
+      condition
+    };
+  }
+
+  function renderDailyChallengeCard() {
+    if (!dailyChallengeCard || !dailyThumb) return;
+    const challenge = getDailyChallenge();
+    const completedToday = state.profile.lastDailyDate === challenge.dateKey;
+    const streak = state.profile.dailyStreak || 0;
+
+    dailyChallengeCard.classList.toggle('is-completed', completedToday);
+    dailyThumb.src = challenge.savedImage
+      ? (challenge.savedImage.thumbnailUrl || challenge.savedImage.dataUrl)
+      : generateSampleArtworkDataUrl(challenge.artwork, 160, 120);
+    dailyStreakBadge.textContent = completedToday ? `達成済 ✓（連続 ${streak}日）` : `連続 ${streak}日`;
+    dailyTitleText.textContent = `${challenge.title}（${challenge.rows}×${challenge.cols}・${challenge.shape.name}）`;
+    dailyCondText.textContent = `条件: ${challenge.condition.label} ／ 初回達成でEXP 1.5倍＋連続ボーナス`;
+    startDailyBtn.textContent = completedToday ? 'もう一度遊ぶ' : 'お題に挑戦';
+  }
+
+  function startDailyChallenge() {
+    const challenge = getDailyChallenge();
+    rowsInput.value = String(challenge.rows);
+    colsInput.value = String(challenge.cols);
+    syncPresetFromInputs();
+
+    state.shapeType = challenge.shape.id;
+    if (shapeSelect && isShapeUnlocked(challenge.shape)) {
+      shapeSelect.value = challenge.shape.id;
+    }
+
+    state.rotationMode = challenge.condition.rotation;
+    rotationToggle.checked = state.rotationMode;
+
+    if (challenge.condition.noGuide) {
+      state.showGuide = false;
+      guideToggle.checked = false;
+      syncGuideUi();
+    }
+
+    if (challenge.savedImage) {
+      playSavedImage(challenge.savedImage.id, challenge.rows, challenge.cols, challenge);
+    } else if (challenge.artwork) {
+      loadSampleArtwork(challenge.artwork, challenge);
+    }
+  }
+
+  function startRandomChallenge() {
+    if (state.savedImages.length === 0) {
+      showAppToast('保存済みの画像がありません', 'info');
+      return;
+    }
+    ensureAudioContext();
+
+    // 2件以上ある場合は直前と異なる画像を優先してランダム選出
+    const candidates =
+      state.savedImages.length > 1 && state.currentImageId
+        ? state.savedImages.filter((item) => item.id !== state.currentImageId)
+        : state.savedImages;
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)] || state.savedImages[0];
+
+    const gridPool = [
+      [3, 3],
+      [4, 4],
+      [5, 5],
+      [6, 6],
+      [7, 7],
+      [8, 8]
+    ];
+    const [rows, cols] = gridPool[Math.floor(Math.random() * gridPool.length)];
+
+    playSavedImage(chosen.id, rows, cols);
+    showAppToast(`ランダム挑戦：「${chosen.name}」（${rows}×${cols}）`);
+  }
+
+  function evaluateDailyClear() {
+    if (!state.activeDaily) return null;
+    const challenge = state.activeDaily;
+    const todayKey = getTodayDateKey();
+    if (challenge.dateKey !== todayKey) return null;
+    if (state.rows !== challenge.rows || state.cols !== challenge.cols) return null;
+
+    const cond = challenge.condition;
+    if (cond.rotation && !state.rotationMode) return null;
+    if (cond.noGuide && state.sessionStats.usedGuide) return null;
+    if (cond.noHint && state.sessionStats.usedHint) return null;
+
+    const alreadyDoneToday = state.profile.lastDailyDate === todayKey;
+    if (alreadyDoneToday) {
+      return { cleared: false, streak: state.profile.dailyStreak || 0 };
+    }
+
+    const nextStreak = isYesterdayKey(state.profile.lastDailyDate, todayKey)
+      ? (state.profile.dailyStreak || 0) + 1
+      : 1;
+    state.profile.dailyStreak = nextStreak;
+    state.profile.lastDailyDate = todayKey;
+    savePlayerProfile();
+    renderDailyChallengeCard();
+    return { cleared: true, streak: nextStreak };
   }
 
   function initSampleGallery() {
@@ -4877,11 +6721,232 @@
   }
 
   // =========================================================================
-  // 画像読み込み処理（ファイル選択 & ドラッグ＆ドロップ）
+  // 画像読み込み & トリミング（切り抜き）モーダル
   // =========================================================================
+  const cropState = {
+    img: null,
+    originalDataUrl: '',
+    fileName: '画像',
+    aspectRatio: null, // null = free/full, number = width/height
+    rect: { x: 0, y: 0, w: 1, h: 1 }, // 正規化 [0..1]
+    dispW: 1,
+    dispH: 1,
+    mode: null, // 'move' | 'nw' | 'ne' | 'sw' | 'se'
+    pointerId: null,
+    startPx: 0,
+    startPy: 0,
+    startRect: null
+  };
+
+  async function commitLoadedImageDataUrl(dataUrl, fileName) {
+    const img = new Image();
+    img.onload = async () => {
+      const hash = computeImageHash(dataUrl);
+      let entry = state.savedImages.find((item) => item.hash === hash);
+      const now = Date.now();
+
+      if (entry) {
+        entry.lastPlayedAt = now;
+      } else {
+        entry = {
+          id: `img_${now}_${Math.random().toString(36).slice(2, 8)}`,
+          hash,
+          name: fileName || '画像',
+          dataUrl,
+          thumbnailUrl: createThumbnailDataUrl(img),
+          createdAt: now,
+          lastPlayedAt: now,
+          records: {}
+        };
+        state.savedImages.push(entry);
+      }
+
+      await dbPutImage(entry);
+      updateSavedCountUi();
+
+      state.activeDaily = null;
+      state.image = img;
+      state.imageComplexity = analyzeImageComplexity(img);
+      state.currentImageId = entry.id;
+      startBtn.disabled = false;
+      closeGallery();
+      createPuzzle();
+    };
+    img.onerror = () => {
+      showAppToast('画像の読み込みに失敗しました。別の画像でお試しください', 'error');
+    };
+    img.src = dataUrl;
+  }
+
+  function openCropModal(img, originalDataUrl, fileName) {
+    if (!cropOverlay || !cropCanvas) {
+      commitLoadedImageDataUrl(originalDataUrl, fileName);
+      return;
+    }
+    cropState.img = img;
+    cropState.originalDataUrl = originalDataUrl;
+    cropState.fileName = fileName || '画像';
+    cropState.aspectRatio = null;
+    cropState.rect = { x: 0, y: 0, w: 1, h: 1 };
+    cropState.mode = null;
+
+    if (cropRatios) {
+      cropRatios.querySelectorAll('button').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.ratio === 'full');
+      });
+    }
+
+    cropOverlay.classList.remove('hidden');
+    requestAnimationFrame(() => {
+      setupCropCanvasSize();
+      drawCropCanvas();
+    });
+  }
+
+  function closeCropModal() {
+    if (cropOverlay) cropOverlay.classList.add('hidden');
+    cropState.img = null;
+    cropState.mode = null;
+  }
+
+  function setupCropCanvasSize() {
+    if (!cropState.img || !cropCanvas) return;
+    const stage = cropCanvas.parentElement;
+    const maxW = Math.max(220, (stage ? stage.clientWidth : 560) - 28);
+    const maxH = Math.max(180, (stage ? stage.clientHeight : 320) - 28);
+    const imgRatio = cropState.img.naturalWidth / cropState.img.naturalHeight;
+    let w = maxW;
+    let h = w / imgRatio;
+    if (h > maxH) {
+      h = maxH;
+      w = h * imgRatio;
+    }
+    cropState.dispW = Math.max(1, Math.round(w));
+    cropState.dispH = Math.max(1, Math.round(h));
+    const dpr = window.devicePixelRatio || 1;
+    cropCanvas.width = Math.round(cropState.dispW * dpr);
+    cropCanvas.height = Math.round(cropState.dispH * dpr);
+    cropCanvas.style.width = `${cropState.dispW}px`;
+    cropCanvas.style.height = `${cropState.dispH}px`;
+  }
+
+  function setCropRatioMode(ratioKey) {
+    if (!cropState.img) return;
+    const imgRatio = cropState.img.naturalWidth / cropState.img.naturalHeight;
+    if (ratioKey === 'full') {
+      cropState.aspectRatio = null;
+      cropState.rect = { x: 0, y: 0, w: 1, h: 1 };
+    } else if (ratioKey === 'free') {
+      cropState.aspectRatio = null;
+    } else {
+      const targetRatio = Number(ratioKey);
+      if (Number.isFinite(targetRatio) && targetRatio > 0) {
+        cropState.aspectRatio = targetRatio;
+        let w = 0.88;
+        let h = (w * imgRatio) / targetRatio;
+        if (h > 0.88) {
+          h = 0.88;
+          w = (h * targetRatio) / imgRatio;
+        }
+        cropState.rect = { x: (1 - w) / 2, y: (1 - h) / 2, w, h };
+      }
+    }
+    drawCropCanvas();
+  }
+
+  function drawCropCanvas() {
+    if (!cropState.img || !cropCanvas) return;
+    const cCtx = cropCanvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const w = cropState.dispW;
+    const h = cropState.dispH;
+    cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cCtx.clearRect(0, 0, w, h);
+
+    cCtx.drawImage(cropState.img, 0, 0, w, h);
+
+    const rx = cropState.rect.x * w;
+    const ry = cropState.rect.y * h;
+    const rw = cropState.rect.w * w;
+    const rh = cropState.rect.h * h;
+
+    // 外側を暗幕で覆う
+    cCtx.fillStyle = 'rgba(8, 10, 14, 0.62)';
+    cCtx.fillRect(0, 0, w, ry);
+    cCtx.fillRect(0, ry + rh, w, h - (ry + rh));
+    cCtx.fillRect(0, ry, rx, rh);
+    cCtx.fillRect(rx + rw, ry, w - (rx + rw), rh);
+
+    // 三分割ガイド線
+    cCtx.strokeStyle = 'rgba(243, 210, 133, 0.32)';
+    cCtx.lineWidth = 1;
+    cCtx.beginPath();
+    cCtx.moveTo(rx + rw / 3, ry);
+    cCtx.lineTo(rx + rw / 3, ry + rh);
+    cCtx.moveTo(rx + (rw * 2) / 3, ry);
+    cCtx.lineTo(rx + (rw * 2) / 3, ry + rh);
+    cCtx.moveTo(rx, ry + rh / 3);
+    cCtx.lineTo(rx + rw, ry + rh / 3);
+    cCtx.moveTo(rx, ry + (rh * 2) / 3);
+    cCtx.lineTo(rx + rw, ry + (rh * 2) / 3);
+    cCtx.stroke();
+
+    // 選択枠＆四隅ハンドル
+    cCtx.strokeStyle = '#f3d285';
+    cCtx.lineWidth = 2;
+    cCtx.strokeRect(rx, ry, rw, rh);
+
+    const hs = 10;
+    cCtx.fillStyle = '#fff3c4';
+    const corners = [
+      [rx, ry],
+      [rx + rw, ry],
+      [rx, ry + rh],
+      [rx + rw, ry + rh]
+    ];
+    for (const [cx, cy] of corners) {
+      cCtx.fillRect(cx - hs / 2, cy - hs / 2, hs, hs);
+    }
+
+    if (cropSizeMeta) {
+      const pxW = Math.max(1, Math.round(cropState.rect.w * cropState.img.naturalWidth));
+      const pxH = Math.max(1, Math.round(cropState.rect.h * cropState.img.naturalHeight));
+      cropSizeMeta.textContent = `出力サイズ: ${pxW} × ${pxH} px`;
+    }
+  }
+
+  function applyCropAndStart() {
+    if (!cropState.img) return;
+    const img = cropState.img;
+    const r = cropState.rect;
+    const isFull = r.x <= 0.002 && r.y <= 0.002 && r.w >= 0.996 && r.h >= 0.996;
+    const name = cropState.fileName;
+    const origUrl = cropState.originalDataUrl;
+
+    if (isFull) {
+      closeCropModal();
+      commitLoadedImageDataUrl(origUrl, name);
+      return;
+    }
+
+    const sx = Math.round(r.x * img.naturalWidth);
+    const sy = Math.round(r.y * img.naturalHeight);
+    const sw = Math.max(16, Math.round(r.w * img.naturalWidth));
+    const sh = Math.max(16, Math.round(r.h * img.naturalHeight));
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = sw;
+    outCanvas.height = sh;
+    outCanvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    const croppedUrl = outCanvas.toDataURL('image/png');
+    const baseName = name.replace(/\.[^.]+$/, '');
+    closeCropModal();
+    commitLoadedImageDataUrl(croppedUrl, `${baseName}（切抜）`);
+  }
+
   function loadImageFile(file) {
     if (!file || !file.type.startsWith('image/')) {
-      alert('画像ファイルを選択してください。');
+      showAppToast('画像ファイルを選択してください', 'error');
       return;
     }
 
@@ -4889,39 +6954,11 @@
     reader.onload = (e) => {
       const dataUrl = e.target.result;
       const img = new Image();
-      img.onload = async () => {
-        const hash = computeImageHash(dataUrl);
-        let entry = state.savedImages.find((item) => item.hash === hash);
-        const now = Date.now();
-
-        if (entry) {
-          entry.lastPlayedAt = now;
-        } else {
-          entry = {
-            id: `img_${now}_${Math.random().toString(36).slice(2, 8)}`,
-            hash,
-            name: file.name || '画像',
-            dataUrl,
-            thumbnailUrl: createThumbnailDataUrl(img),
-            createdAt: now,
-            lastPlayedAt: now,
-            records: {}
-          };
-          state.savedImages.push(entry);
-        }
-
-        await dbPutImage(entry);
-        updateSavedCountUi();
-
-        state.image = img;
-        state.imageComplexity = analyzeImageComplexity(img);
-        state.currentImageId = entry.id;
-        startBtn.disabled = false;
-        closeGallery();
-        createPuzzle();
+      img.onload = () => {
+        openCropModal(img, dataUrl, file.name || '画像');
       };
       img.onerror = () => {
-        alert('画像の読み込みに失敗しました。別の画像でお試しください。');
+        showAppToast('画像の読み込みに失敗しました。別の画像でお試しください', 'error');
       };
       img.src = dataUrl;
     };
@@ -4950,7 +6987,64 @@
   });
   openGalleryBtn.addEventListener('click', openGallery);
   emptyGalleryBtn.addEventListener('click', openGallery);
-  importSaveBtn.addEventListener('click', () => importSaveInput.click());
+  if (randomChallengeBtn) randomChallengeBtn.addEventListener('click', startRandomChallenge);
+  if (emptyRandomBtn) emptyRandomBtn.addEventListener('click', startRandomChallenge);
+  if (galleryToSettingsBtn) {
+    galleryToSettingsBtn.addEventListener('click', () => {
+      closeGallery();
+      openSettings();
+    });
+  }
+  if (gallerySearchInput) {
+    gallerySearchInput.addEventListener('input', () => {
+      state.galleryFilter.query = gallerySearchInput.value;
+      renderGallery();
+    });
+  }
+  if (galleryFavOnlyBtn) {
+    galleryFavOnlyBtn.addEventListener('click', () => {
+      state.galleryFilter.favOnly = !state.galleryFilter.favOnly;
+      galleryFavOnlyBtn.classList.toggle('is-active', state.galleryFilter.favOnly);
+      galleryFavOnlyBtn.setAttribute('aria-pressed', String(state.galleryFilter.favOnly));
+      galleryFavOnlyBtn.textContent = state.galleryFilter.favOnly ? '★ お気に入りのみ' : '☆ お気に入りのみ';
+      renderGallery();
+    });
+  }
+  if (gallerySortSelect) {
+    gallerySortSelect.addEventListener('change', () => {
+      state.galleryFilter.sort = gallerySortSelect.value;
+      renderGallery();
+    });
+  }
+  if (openStatsBtn) openStatsBtn.addEventListener('click', openStats);
+  if (closeStatsBtn) closeStatsBtn.addEventListener('click', closeStats);
+  if (statsOverlay) {
+    statsOverlay.addEventListener('click', (e) => {
+      if (e.target === statsOverlay) closeStats();
+    });
+  }
+  if (closeViewerBtn) closeViewerBtn.addEventListener('click', closeArtworkViewer);
+  if (viewerOverlay) {
+    viewerOverlay.addEventListener('click', (e) => {
+      if (e.target === viewerOverlay) closeArtworkViewer();
+    });
+  }
+  if (viewerSaveFramedBtn) viewerSaveFramedBtn.addEventListener('click', downloadFramedArtwork);
+  if (viewerFrameBar) {
+    viewerFrameBar.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setViewerFrame(btn.dataset.frame);
+        saveUserPreferences();
+      });
+    });
+  }
+  if (confirmOkBtn) confirmOkBtn.addEventListener('click', () => resolveConfirmDialog(true));
+  if (confirmCancelBtn) confirmCancelBtn.addEventListener('click', () => resolveConfirmDialog(false));
+  if (confirmOverlay) {
+    confirmOverlay.addEventListener('click', (e) => {
+      if (e.target === confirmOverlay) resolveConfirmDialog(false);
+    });
+  }
   importSaveInput.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (file) {
@@ -4958,7 +7052,6 @@
     }
     importSaveInput.value = '';
   });
-  exportSaveBtn.addEventListener('click', exportSaveData);
   closeGalleryBtn.addEventListener('click', closeGallery);
   galleryOverlay.addEventListener('click', (e) => {
     if (e.target === galleryOverlay) {
@@ -5015,6 +7108,7 @@
       rowsInput.value = String(r);
       colsInput.value = String(c);
       updateDifficultyBadge(r, c);
+      saveUserPreferences();
     }
   });
 
@@ -5025,11 +7119,35 @@
     updateDifficultyBadge(rowsInput.value, colsInput.value);
   }
 
-  rowsInput.addEventListener('input', syncPresetFromInputs);
-  colsInput.addEventListener('input', syncPresetFromInputs);
+  rowsInput.addEventListener('input', () => {
+    syncPresetFromInputs();
+    saveUserPreferences();
+  });
+  colsInput.addEventListener('input', () => {
+    syncPresetFromInputs();
+    saveUserPreferences();
+  });
+
+  if (shapeSelect) {
+    shapeSelect.addEventListener('change', () => {
+      const meta = getShapeMeta(shapeSelect.value);
+      if (!isShapeUnlocked(meta)) {
+        shapeSelect.value = state.shapeType;
+        return;
+      }
+      state.shapeType = meta.id;
+      saveUserPreferences();
+      updateDifficultyBadge(rowsInput.value, colsInput.value);
+      if (state.image && !state.isCleared && state.pieces.length > 0) {
+        state.activeDaily = null;
+        createPuzzle();
+      }
+    });
+  }
 
   startBtn.addEventListener('click', () => {
     ensureAudioContext();
+    state.activeDaily = null;
     createPuzzle();
   });
 
@@ -5041,6 +7159,37 @@
   closeClearBtn.addEventListener('click', () => {
     clearOverlay.classList.add('hidden');
   });
+
+  if (clearViewerBtn) {
+    clearViewerBtn.addEventListener('click', () => {
+      if (!state.image) return;
+      const summary = state.lastClearSummary;
+      const title = summary ? summary.imageName : 'ツギノマ作品';
+      const meta = summary
+        ? `${summary.rows}×${summary.cols}（${summary.pieces}ピース・${summary.shapeName}） ／ クリア時間 ${formatTime(summary.elapsedSec)}`
+        : '';
+      openArtworkViewer({ title, imageUrl: state.image.src, meta });
+    });
+  }
+
+  if (replayTimelapseBtn) {
+    replayTimelapseBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      startTimelapseReplay();
+    });
+  }
+
+  if (stopTimelapseBtn) {
+    stopTimelapseBtn.addEventListener('click', () => {
+      stopTimelapseReplay(true);
+    });
+  }
+
+  if (shareImageBtn) {
+    shareImageBtn.addEventListener('click', () => {
+      downloadShareImage();
+    });
+  }
 
   clearSelectImageBtn.addEventListener('click', () => imageInput.click());
   clearOpenGalleryBtn.addEventListener('click', openGallery);
@@ -5055,9 +7204,22 @@
   guideToggle.addEventListener('change', () => {
     state.showGuide = guideToggle.checked;
     if (state.showGuide) state.sessionStats.usedGuide = true;
+    syncGuideUi();
+    saveUserPreferences();
     scheduleSaveSession();
     requestRender();
   });
+
+  if (guideOpacity) {
+    guideOpacity.addEventListener('input', () => {
+      state.guideOpacity = Math.max(0.08, Math.min(0.65, Number(guideOpacity.value) / 100));
+      state.profile.guideOpacity = state.guideOpacity;
+      savePlayerProfile();
+      saveUserPreferences();
+      syncGuideUi();
+      requestRender();
+    });
+  }
 
   edgeOnlyToggle.addEventListener('change', () => {
     state.edgeOnly = edgeOnlyToggle.checked;
@@ -5068,27 +7230,227 @@
 
   outlineToggle.addEventListener('change', () => {
     state.emphasizeOutline = outlineToggle.checked;
+    saveUserPreferences();
     requestRender();
   });
 
   rotationToggle.addEventListener('change', () => {
     state.rotationMode = rotationToggle.checked;
     rotationHintPill.classList.toggle('hidden', !state.rotationMode);
+    if (rotateSelectedBtn) rotateSelectedBtn.classList.toggle('hidden', !state.rotationMode);
+    saveUserPreferences();
     updateDifficultyBadge(rowsInput.value, colsInput.value);
     if (state.image && !state.isCleared && state.pieces.length > 0) {
       createPuzzle();
     }
   });
 
+  if (undoBtn) {
+    undoBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      performUndo();
+    });
+  }
+
   arrangeBtn.addEventListener('click', () => {
     ensureAudioContext();
-    arrangeUnplacedPieces();
+    arrangeUnplacedPieces(false);
   });
+
+  if (colorSortBtn) {
+    colorSortBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      arrangeUnplacedPieces(true);
+    });
+  }
+
+  if (trayToggleBtn) {
+    trayToggleBtn.addEventListener('click', () => {
+      setTrayOpen(!state.trayOpen);
+    });
+  }
+
+  if (closeTrayBtn) {
+    closeTrayBtn.addEventListener('click', () => setTrayOpen(false));
+  }
+
+  if (pieceTray) {
+    pieceTray.querySelectorAll('.tray-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.trayFilter = btn.dataset.trayFilter || 'all';
+        pieceTray.querySelectorAll('.tray-tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderPieceTray();
+      });
+    });
+  }
 
   hintBtn.addEventListener('click', () => {
     ensureAudioContext();
     triggerHint();
   });
+
+  if (previewToggleBtn) {
+    previewToggleBtn.addEventListener('click', () => {
+      state.previewPinned = !state.previewPinned;
+      syncPreviewFloating();
+    });
+  }
+
+  if (closePreviewBtn) {
+    closePreviewBtn.addEventListener('click', () => {
+      state.previewPinned = false;
+      state.previewPeek = false;
+      syncPreviewFloating();
+    });
+  }
+
+  if (rotateSelectedBtn) {
+    rotateSelectedBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      rotateSelectedGroup();
+    });
+  }
+
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', () => setPaused(!state.isPaused));
+  }
+
+  if (resumePauseBtn) {
+    resumePauseBtn.addEventListener('click', () => setPaused(false));
+  }
+
+  if (focusModeBtn) {
+    focusModeBtn.addEventListener('click', () => setFocusMode(!state.focusMode));
+  }
+
+  if (exitFocusBtn) {
+    exitFocusBtn.addEventListener('click', () => setFocusMode(false));
+  }
+
+  if (startDailyBtn) {
+    startDailyBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      startDailyChallenge();
+    });
+  }
+
+  // トリミングモーダルの操作イベント
+  if (cancelCropBtn) cancelCropBtn.addEventListener('click', closeCropModal);
+  if (cropUseOriginalBtn) {
+    cropUseOriginalBtn.addEventListener('click', () => {
+      if (!cropState.img) return;
+      const origUrl = cropState.originalDataUrl;
+      const name = cropState.fileName;
+      closeCropModal();
+      commitLoadedImageDataUrl(origUrl, name);
+    });
+  }
+  if (cropApplyBtn) cropApplyBtn.addEventListener('click', applyCropAndStart);
+  if (cropRatios) {
+    cropRatios.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cropRatios.querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b === btn));
+        setCropRatioMode(btn.dataset.ratio);
+      });
+    });
+  }
+  if (cropCanvas) {
+    cropCanvas.addEventListener('pointerdown', (e) => {
+      if (!cropState.img) return;
+      const bounds = cropCanvas.getBoundingClientRect();
+      const px = (e.clientX - bounds.left) / Math.max(1, bounds.width);
+      const py = (e.clientY - bounds.top) / Math.max(1, bounds.height);
+      const r = cropState.rect;
+      const hitTolX = 16 / Math.max(1, bounds.width);
+      const hitTolY = 16 / Math.max(1, bounds.height);
+
+      let mode = null;
+      if (Math.abs(px - r.x) <= hitTolX && Math.abs(py - r.y) <= hitTolY) mode = 'nw';
+      else if (Math.abs(px - (r.x + r.w)) <= hitTolX && Math.abs(py - r.y) <= hitTolY) mode = 'ne';
+      else if (Math.abs(px - r.x) <= hitTolX && Math.abs(py - (r.y + r.h)) <= hitTolY) mode = 'sw';
+      else if (Math.abs(px - (r.x + r.w)) <= hitTolX && Math.abs(py - (r.y + r.h)) <= hitTolY) mode = 'se';
+      else if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) mode = 'move';
+
+      if (!mode) return;
+      cropState.mode = mode;
+      cropState.pointerId = e.pointerId;
+      cropState.startPx = px;
+      cropState.startPy = py;
+      cropState.startRect = { ...r };
+      cropCanvas.setPointerCapture(e.pointerId);
+    });
+
+    cropCanvas.addEventListener('pointermove', (e) => {
+      if (!cropState.mode || e.pointerId !== cropState.pointerId || !cropState.img) return;
+      const bounds = cropCanvas.getBoundingClientRect();
+      const px = Math.max(0, Math.min(1, (e.clientX - bounds.left) / Math.max(1, bounds.width)));
+      const py = Math.max(0, Math.min(1, (e.clientY - bounds.top) / Math.max(1, bounds.height)));
+      const sr = cropState.startRect;
+      const minSize = 0.1;
+
+      if (cropState.mode === 'move') {
+        const dx = px - cropState.startPx;
+        const dy = py - cropState.startPy;
+        cropState.rect.x = Math.max(0, Math.min(1 - sr.w, sr.x + dx));
+        cropState.rect.y = Math.max(0, Math.min(1 - sr.h, sr.y + dy));
+      } else {
+        let left = sr.x;
+        let top = sr.y;
+        let right = sr.x + sr.w;
+        let bottom = sr.y + sr.h;
+
+        if (cropState.mode.includes('w')) left = Math.min(right - minSize, px);
+        if (cropState.mode.includes('e')) right = Math.max(left + minSize, px);
+        if (cropState.mode.includes('n')) top = Math.min(bottom - minSize, py);
+        if (cropState.mode.includes('s')) bottom = Math.max(top + minSize, py);
+
+        let w = right - left;
+        let h = bottom - top;
+
+        if (cropState.aspectRatio) {
+          const imgRatio = cropState.img.naturalWidth / cropState.img.naturalHeight;
+          const desiredH = (w * imgRatio) / cropState.aspectRatio;
+          if (cropState.mode.includes('n')) {
+            top = Math.max(0, bottom - desiredH);
+            h = bottom - top;
+            w = (h * cropState.aspectRatio) / imgRatio;
+            if (cropState.mode.includes('w')) left = Math.max(0, right - w);
+          } else {
+            bottom = Math.min(1, top + desiredH);
+            h = bottom - top;
+            w = (h * cropState.aspectRatio) / imgRatio;
+            if (cropState.mode.includes('w')) left = Math.max(0, right - w);
+          }
+          if (left + w > 1) w = 1 - left;
+          h = (w * imgRatio) / cropState.aspectRatio;
+          if (top + h > 1) {
+            h = 1 - top;
+            w = (h * cropState.aspectRatio) / imgRatio;
+          }
+        }
+
+        cropState.rect = {
+          x: Math.max(0, left),
+          y: Math.max(0, top),
+          w: Math.max(minSize, Math.min(1 - Math.max(0, left), w)),
+          h: Math.max(minSize, Math.min(1 - Math.max(0, top), h))
+        };
+      }
+      drawCropCanvas();
+    });
+
+    const endCropDrag = (e) => {
+      if (cropState.pointerId === e.pointerId) {
+        if (cropCanvas.hasPointerCapture(e.pointerId)) {
+          cropCanvas.releasePointerCapture(e.pointerId);
+        }
+        cropState.mode = null;
+        cropState.pointerId = null;
+      }
+    };
+    cropCanvas.addEventListener('pointerup', endCropDrag);
+    cropCanvas.addEventListener('pointercancel', endCropDrag);
+  }
 
   resumeSessionBtn.addEventListener('click', () => {
     ensureAudioContext();
@@ -5103,11 +7465,69 @@
     }
   });
 
-  // 回転モード時の R キーショートカット（ドラッグ中またはホバー中ピースを回転）
+  // キーボードショートカット（Ctrl+Z: 戻す / R: 回転 / Space長押し: 完成図確認 / P: 一時停止 / F: 集中モード / Esc: モーダル閉じる）
   window.addEventListener('keydown', (e) => {
-    if (!state.rotationMode || !state.image || state.isCleared) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (confirmOverlay && !confirmOverlay.classList.contains('hidden')) {
+        resolveConfirmDialog(false);
+      } else if (viewerOverlay && !viewerOverlay.classList.contains('hidden')) {
+        closeArtworkViewer();
+      } else if (statsOverlay && !statsOverlay.classList.contains('hidden')) {
+        closeStats();
+      } else if (state.timelapse && state.timelapse.active) {
+        stopTimelapseReplay(true);
+      } else if (state.isPaused) {
+        setPaused(false);
+      } else if (cropOverlay && !cropOverlay.classList.contains('hidden')) {
+        closeCropModal();
+      } else if (!settingsOverlay.classList.contains('hidden')) {
+        closeSettings();
+      } else if (!galleryOverlay.classList.contains('hidden')) {
+        closeGallery();
+      } else if (!achievementsOverlay.classList.contains('hidden')) {
+        closeAchievements();
+      }
+      return;
+    }
+
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) {
+      if (state.image && !state.isCleared && !state.isPaused && state.undoStack.length > 0) {
+        e.preventDefault();
+        ensureAudioContext();
+        performUndo();
+      }
+      return;
+    }
+
+    if (!state.image) return;
+
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      setFocusMode(!state.focusMode);
+      return;
+    }
+
+    if (state.isCleared) return;
+
+    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      setPaused(!state.isPaused);
+      return;
+    }
+
+    if (e.code === 'Space' && !e.repeat && !state.isPaused) {
+      e.preventDefault();
+      state.previewPeek = true;
+      syncPreviewFloating();
+      return;
+    }
+
+    if (!state.rotationMode || state.isPaused) return;
     if (e.key !== 'r' && e.key !== 'R') return;
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
     const targetGroup = state.drag.active
       ? state.drag.groupPieces
       : state.hoverPiece && !state.hoverPiece.locked
@@ -5120,15 +7540,42 @@
     }
   });
 
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && state.previewPeek) {
+      state.previewPeek = false;
+      syncPreviewFloating();
+    }
+  });
+
   window.addEventListener('beforeunload', saveActiveSessionNow);
 
   soundToggle.addEventListener('change', () => {
     state.soundEnabled = soundToggle.checked;
+    syncSoundUi();
+    saveUserPreferences();
   });
+
+  function setSoundVolumeFromSlider(val) {
+    state.soundVolume = Math.max(0, Math.min(1, Number(val) / 100));
+    state.profile.soundVolume = state.soundVolume;
+    updateSfxGain();
+    syncSoundUi();
+    savePlayerProfile();
+    saveUserPreferences();
+  }
+
+  if (soundVolume) {
+    soundVolume.addEventListener('input', () => setSoundVolumeFromSlider(soundVolume.value));
+  }
+  if (settingsSoundVolume) {
+    settingsSoundVolume.addEventListener('input', () => setSoundVolumeFromSlider(settingsSoundVolume.value));
+    settingsSoundVolume.addEventListener('change', () => playSnapSound(true, true));
+  }
 
   bgmToggle.addEventListener('change', () => {
     state.bgmEnabled = bgmToggle.checked;
     syncBgmUi();
+    saveUserPreferences();
     if (state.bgmEnabled) {
       startBgm();
     } else {
@@ -5138,11 +7585,13 @@
 
   bgmTrackSelect.addEventListener('change', () => {
     switchBgmTrack(bgmTrackSelect.value);
+    saveUserPreferences();
   });
 
   bgmVolume.addEventListener('input', () => {
     state.bgmVolume = Number(bgmVolume.value) / 100;
     syncBgmUi();
+    saveUserPreferences();
     if (state.bgmEnabled) {
       if (!state.bgm.isPlaying) {
         startBgm();
@@ -5239,6 +7688,10 @@
     resizeTimerId = setTimeout(() => {
       resizeTimerId = null;
       resizeCanvas();
+      if (cropOverlay && !cropOverlay.classList.contains('hidden') && cropState.img) {
+        setupCropCanvasSize();
+        drawCropCanvas();
+      }
     }, 80);
   });
 
@@ -5316,15 +7769,75 @@
   loadSavedImages();
   runSplashSequence();
 
-  // PWA Service Worker 登録（HTTPS または localhost 環境のみで有効化）
+  // PWA Service Worker 登録＆キャッシュ更新の自動検知
+  let pendingSwWorker = null;
+  let swRefreshing = false;
+
+  function showPwaUpdateBanner(worker) {
+    pendingSwWorker = worker;
+    if (pwaUpdateBanner) pwaUpdateBanner.classList.remove('hidden');
+  }
+
+  function hidePwaUpdateBanner() {
+    if (pwaUpdateBanner) pwaUpdateBanner.classList.add('hidden');
+  }
+
+  if (pwaUpdateNowBtn) {
+    pwaUpdateNowBtn.addEventListener('click', () => {
+      hidePwaUpdateBanner();
+      if (pendingSwWorker) {
+        pendingSwWorker.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        window.location.reload();
+      }
+    });
+  }
+
+  if (pwaUpdateDismissBtn) {
+    pwaUpdateDismissBtn.addEventListener('click', hidePwaUpdateBanner);
+  }
+
   if (
     'serviceWorker' in navigator &&
     (window.location.protocol === 'https:' ||
       window.location.hostname === 'localhost' ||
       window.location.hostname === '127.0.0.1')
   ) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swRefreshing) return;
+      swRefreshing = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker
+        .register('./sw.js')
+        .then((reg) => {
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showPwaUpdateBanner(reg.waiting);
+          }
+
+          reg.addEventListener('updatefound', () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', () => {
+              if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                showPwaUpdateBanner(installing);
+              }
+            });
+          });
+
+          // タブ復帰時および30分ごとに最新キャッシュを確認
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+              reg.update().catch(() => {});
+            }
+          });
+          setInterval(() => {
+            reg.update().catch(() => {});
+          }, 30 * 60 * 1000);
+        })
+        .catch(() => {});
     });
   }
 })();

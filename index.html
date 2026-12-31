@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#111318">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ツギノマ">
@@ -71,6 +72,7 @@
         <button type="button" id="openGalleryBtn" class="btn btn-secondary">
           保存済み画像 <span id="savedCountBadge" class="count-badge">0</span>
         </button>
+        <button type="button" id="randomChallengeBtn" class="btn btn-secondary" disabled title="保存済み画像からランダムな画像とピース数で開始します">ランダム挑戦</button>
       </div>
 
       <div class="panel-group grid-group">
@@ -91,14 +93,23 @@
           <span class="multiply-sign">×</span>
           <input type="number" id="colsInput" class="number-input" min="2" max="15" value="4" title="列数">
         </div>
+        <select id="shapeSelect" class="select-input" aria-label="ピース形状" title="ピースのカット形状を選択します">
+          <option value="jigsaw" selected>ジグソー</option>
+          <option value="square">四角タイル</option>
+          <option value="hex" disabled>🔒 亀甲ヘキサ (Lv.2)</option>
+          <option value="kintsugi" disabled>🔒 陶片カット (Lv.4)</option>
+        </select>
         <button type="button" id="startBtn" class="btn btn-accent" disabled>開始 / シャッフル</button>
       </div>
 
       <div class="panel-group options-group">
-        <label class="toggle-chip" title="盤面に薄い完成図を表示します">
-          <input type="checkbox" id="guideToggle" checked>
-          <span>ガイド</span>
-        </label>
+        <div class="toggle-chip guide-chip" id="guideChip" title="盤面に薄い完成図を表示し、透過度を調整します">
+          <label class="bgm-toggle-label">
+            <input type="checkbox" id="guideToggle" checked>
+            <span>ガイド</span>
+          </label>
+          <input type="range" id="guideOpacity" class="volume-slider" min="8" max="65" value="24" aria-label="ガイド透過度" title="ガイドの濃さ">
+        </div>
         <label class="toggle-chip" title="未配置の枠（端・角）ピースのみを表示します">
           <input type="checkbox" id="edgeOnlyToggle">
           <span>枠のみ</span>
@@ -107,14 +118,17 @@
           <input type="checkbox" id="outlineToggle">
           <span>枠強調</span>
         </label>
-        <label class="toggle-chip" title="ピースが90°回転した状態で開始します（右クリック / Rキーで回転・EXP 1.35倍）">
-          <input type="checkbox" id="rotationToggle">
+        <label class="toggle-chip" title="ピースが90°回転した状態で開始します（タップ / 右クリック / Rキーで回転・EXP 1.35倍）">
+          <input type="checkbox" id="rotationToggle" checked>
           <span>回転あり</span>
         </label>
-        <label class="toggle-chip" title="効果音のON/OFFを切り替えます">
-          <input type="checkbox" id="soundToggle" checked>
-          <span>効果音</span>
-        </label>
+        <div class="toggle-chip sound-chip" id="soundChip" title="効果音のON/OFF・音量を切り替えます">
+          <label class="bgm-toggle-label">
+            <input type="checkbox" id="soundToggle" checked>
+            <span>効果音</span>
+          </label>
+          <input type="range" id="soundVolume" class="volume-slider" min="0" max="100" value="80" aria-label="効果音音量" title="効果音音量">
+        </div>
         <div class="toggle-chip bgm-chip" id="bgmChip" title="BGMのON/OFF・曲選択・音量を切り替えます">
           <label class="bgm-toggle-label">
             <input type="checkbox" id="bgmToggle" checked>
@@ -153,6 +167,14 @@
           <span class="status-label">時間</span>
           <span id="timerText" class="status-value">00:00</span>
         </div>
+        <button type="button" id="openStatsBtn" class="btn btn-secondary btn-icon-text" title="戦績・統計ダッシュボードを開く">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 20V10"/>
+            <path d="M12 20V4"/>
+            <path d="M6 20v-6"/>
+          </svg>
+          <span>戦績</span>
+        </button>
         <button type="button" id="openAchievementsBtn" class="btn btn-secondary btn-icon-text" title="実績一覧を開く">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
@@ -180,11 +202,63 @@
     <main class="canvas-wrapper" id="canvasWrapper">
       <canvas id="puzzleCanvas"></canvas>
 
-      <!-- パズル操作ツール（整列・ヒント） -->
+      <!-- 集中モード時のミニステータス＆解除バー -->
+      <div class="focus-mini-bar hidden" id="focusMiniBar" aria-label="集中モード操作">
+        <span id="focusMiniStatus" class="focus-mini-status">0 / 0 · 00:00</span>
+        <button type="button" id="exitFocusBtn" class="tool-pill-btn" title="上部パネルを再表示します（Fキー）">メニュー表示</button>
+      </div>
+
+      <!-- 完成図フロートプレビュー -->
+      <div class="preview-floating hidden" id="previewFloating" aria-label="完成図プレビュー">
+        <div class="preview-floating-head">
+          <span class="preview-floating-title">完成図プレビュー</span>
+          <button type="button" id="closePreviewBtn" class="preview-close-btn" title="プレビューを閉じる">✕</button>
+        </div>
+        <img id="previewFloatingImg" class="preview-floating-img" alt="完成図プレビュー">
+      </div>
+
+      <!-- タイムラプス再生中バナー -->
+      <div class="timelapse-banner hidden" id="timelapseBanner" role="status" aria-live="polite">
+        <span id="timelapseStatusText">完成タイムラプス再生中...</span>
+        <button type="button" id="stopTimelapseBtn" class="btn btn-secondary btn-sm">結果に戻る</button>
+      </div>
+
+      <!-- ピーストレイ（大分割向け未配置ピース一覧） -->
+      <div class="piece-tray hidden" id="pieceTray" aria-label="未配置ピーストレイ">
+        <div class="piece-tray-head">
+          <div class="piece-tray-tabs">
+            <span class="piece-tray-title">ピーストレイ <small id="trayCountText">(0)</small></span>
+            <button type="button" class="tray-tab-btn is-active" data-tray-filter="all">すべて</button>
+            <button type="button" class="tray-tab-btn" data-tray-filter="edge">枠のみ</button>
+            <button type="button" class="tray-tab-btn" data-tray-filter="color">色順</button>
+          </div>
+          <button type="button" id="closeTrayBtn" class="preview-close-btn" title="トレイを閉じる">✕</button>
+        </div>
+        <div class="piece-tray-list" id="pieceTrayList"></div>
+      </div>
+
+      <!-- パズル操作ツール（戻す・整列・色順・トレイ・ヒント・完成図・回転・ポーズ・集中） -->
       <div class="play-tools hidden" id="playTools" aria-label="パズル補助操作">
+        <button type="button" id="undoBtn" class="tool-pill-btn" title="直前の操作を元に戻します（Ctrl+Z）" disabled>戻す</button>
         <button type="button" id="arrangeBtn" class="tool-pill-btn" title="未配置のピースを盤面の外周へ綺麗に並べ直します">整列</button>
+        <button type="button" id="colorSortBtn" class="tool-pill-btn" title="未配置ピースを色味・明るさ順に並べ替えます">色順</button>
+        <button type="button" id="trayToggleBtn" class="tool-pill-btn" title="未配置ピースを一覧表示するトレイを開閉します">トレイ</button>
         <button type="button" id="hintBtn" class="tool-pill-btn" title="未配置ピース1つと正解位置を金色に光らせます">ヒント</button>
-        <span id="rotationHintPill" class="rotation-tip hidden">右クリック / Rキーで回転</span>
+        <button type="button" id="previewToggleBtn" class="tool-pill-btn" title="完成図のミニ窓を表示／非表示（Spaceキー長押しでも確認可能）">完成図</button>
+        <button type="button" id="rotateSelectedBtn" class="tool-pill-btn tool-pill-accent hidden" title="選択中のピースを90°回転させます">回転 ↻</button>
+        <button type="button" id="pauseBtn" class="tool-pill-btn" title="タイマーを一時停止して盤面を隠します（Pキー）">一時停止</button>
+        <button type="button" id="focusModeBtn" class="tool-pill-btn" title="ヘッダーを隠して盤面を広く使います（Fキー）">集中</button>
+        <span id="rotationHintPill" class="rotation-tip hidden">タップ / 右クリック / Rキーで回転</span>
+      </div>
+
+      <!-- 一時停止オーバーレイ -->
+      <div class="pause-overlay hidden" id="pauseOverlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <div class="pause-card">
+          <div class="pause-kicker">PAUSED</div>
+          <h2 id="pauseTitle" class="pause-title">一時停止中</h2>
+          <p class="pause-stats" id="pauseStatsText">完成: 0 / 0 ／ 経過時間: 00:00</p>
+          <button type="button" id="resumePauseBtn" class="btn btn-primary">パズルを再開する</button>
+        </div>
       </div>
 
       <!-- 実績解除トースト -->
@@ -192,6 +266,21 @@
         <div class="achievement-toast-kicker">ACHIEVEMENT UNLOCKED</div>
         <div class="achievement-toast-title" id="achievementToastTitle"></div>
         <div class="achievement-toast-desc" id="achievementToastDesc"></div>
+      </div>
+
+      <!-- 汎用和モダン通知トースト -->
+      <div class="app-toast hidden" id="appToast" role="status" aria-live="polite">
+        <span class="app-toast-icon" id="appToastIcon" aria-hidden="true">✦</span>
+        <span class="app-toast-text" id="appToastText"></span>
+      </div>
+
+      <!-- PWAキャッシュ更新通知バナー -->
+      <div class="pwa-update-banner hidden" id="pwaUpdateBanner" role="status" aria-live="polite">
+        <span class="pwa-update-text">✦ 新しいバージョンのツギノマが利用可能です</span>
+        <div class="pwa-update-actions">
+          <button type="button" id="pwaUpdateNowBtn" class="btn btn-primary btn-sm">今すぐ更新</button>
+          <button type="button" id="pwaUpdateDismissBtn" class="btn btn-secondary btn-sm">あとで</button>
+        </div>
       </div>
 
       <!-- パズル拡大縮小コントロール -->
@@ -218,6 +307,23 @@
             <button type="button" id="resumeSessionBtn" class="btn btn-accent hidden">前回の続きから再開</button>
             <button type="button" id="emptySelectBtn" class="btn btn-primary">画像を選択する</button>
             <button type="button" id="emptyGalleryBtn" class="btn btn-secondary hidden">保存済みから挑戦</button>
+            <button type="button" id="emptyRandomBtn" class="btn btn-secondary hidden">ランダム挑戦</button>
+          </div>
+          <div class="daily-section" id="dailySection">
+            <div class="daily-card" id="dailyChallengeCard">
+              <div class="daily-card-left">
+                <img id="dailyThumb" class="daily-thumb" alt="本日のお題プレビュー">
+                <div class="daily-info">
+                  <div class="daily-head">
+                    <span class="daily-kicker">本日のお題</span>
+                    <span class="daily-streak" id="dailyStreakBadge">連続 0日</span>
+                  </div>
+                  <div class="daily-title" id="dailyTitleText">読み込み中...</div>
+                  <div class="daily-cond" id="dailyCondText"></div>
+                </div>
+              </div>
+              <button type="button" id="startDailyBtn" class="btn btn-primary btn-sm">挑戦する</button>
+            </div>
           </div>
           <div class="sample-section">
             <p class="sample-heading">サンプル画像ですぐに遊ぶ</p>
@@ -252,12 +358,16 @@
               </div>
               <span id="clearExpProgress" class="clear-exp-progress">0 / 100</span>
             </div>
+            <div class="clear-bonus-tags hidden" id="clearBonusTags"></div>
           </div>
           <div class="clear-actions">
             <button type="button" id="replayBtn" class="btn btn-accent">もう一度シャッフル</button>
             <button type="button" id="closeClearBtn" class="btn btn-secondary">完成図を見る</button>
-            <button type="button" id="clearSelectImageBtn" class="btn btn-primary">新規画像を選択</button>
-            <button type="button" id="clearOpenGalleryBtn" class="btn btn-secondary">保存済みから選ぶ</button>
+            <button type="button" id="clearViewerBtn" class="btn btn-secondary">額縁で鑑賞</button>
+            <button type="button" id="replayTimelapseBtn" class="btn btn-secondary">タイムラプス再生</button>
+            <button type="button" id="shareImageBtn" class="btn btn-primary">記念画像を保存</button>
+            <button type="button" id="clearSelectImageBtn" class="btn btn-secondary">新規画像を選択</button>
+            <button type="button" id="clearOpenGalleryBtn" class="btn btn-secondary clear-actions-wide">保存済みから選ぶ</button>
           </div>
         </div>
       </div>
@@ -299,6 +409,103 @@
         </div>
       </div>
 
+      <!-- 画像トリミングモーダル -->
+      <div class="crop-overlay hidden" id="cropOverlay" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+        <div class="crop-card">
+          <div class="gallery-header">
+            <div>
+              <h2 id="cropTitle" class="gallery-title">画像の切り抜き（トリミング）</h2>
+              <p class="gallery-subtitle">枠内をドラッグして移動・四隅をドラッグして範囲を調整できます</p>
+            </div>
+            <button type="button" id="cancelCropBtn" class="btn btn-secondary">キャンセル</button>
+          </div>
+          <div class="crop-ratios" id="cropRatios">
+            <button type="button" class="btn btn-secondary btn-sm is-active" data-ratio="full">全体</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ratio="free">自由</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ratio="1">1:1</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ratio="1.3333">4:3</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ratio="1.7778">16:9</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ratio="0.75">3:4</button>
+          </div>
+          <div class="crop-stage" id="cropStage">
+            <canvas id="cropCanvas"></canvas>
+          </div>
+          <div class="crop-footer">
+            <span class="crop-size-meta" id="cropSizeMeta">0 × 0 px</span>
+            <div class="crop-actions">
+              <button type="button" id="cropUseOriginalBtn" class="btn btn-secondary">そのまま開始</button>
+              <button type="button" id="cropApplyBtn" class="btn btn-primary">切り抜いて開始</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 統計ダッシュボード（戦績画面）モーダル -->
+      <div class="stats-overlay hidden" id="statsOverlay" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+        <div class="stats-card">
+          <div class="gallery-header">
+            <div>
+              <h2 id="statsTitle" class="gallery-title">戦績・統計ダッシュボード</h2>
+              <p class="gallery-subtitle" id="statsSubtitle">これまでの継ぎの記録を振り返ります</p>
+            </div>
+            <button type="button" id="closeStatsBtn" class="btn btn-secondary">閉じる</button>
+          </div>
+          <div class="stats-body">
+            <div class="stats-kpi-grid" id="statsKpiGrid"></div>
+            <section class="settings-section">
+              <h3 class="settings-section-title">ピース形状別クリア数</h3>
+              <div class="stats-bars" id="statsShapeBars"></div>
+            </section>
+            <section class="settings-section">
+              <h3 class="settings-section-title">挑戦スタイル記録</h3>
+              <div class="stats-style-grid" id="statsStyleGrid"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- 鑑賞モード（和風額縁ビューア）モーダル -->
+      <div class="viewer-overlay hidden" id="viewerOverlay" role="dialog" aria-modal="true" aria-labelledby="viewerArtTitle">
+        <div class="viewer-stage">
+          <div class="viewer-top-bar">
+            <div class="viewer-caption">
+              <h2 id="viewerArtTitle" class="viewer-art-title">作品名</h2>
+              <p id="viewerArtMeta" class="viewer-art-meta"></p>
+            </div>
+            <div class="viewer-top-actions">
+              <button type="button" id="viewerSaveFramedBtn" class="btn btn-primary btn-sm">額縁付きで保存</button>
+              <button type="button" id="closeViewerBtn" class="btn btn-secondary btn-sm">閉じる</button>
+            </div>
+          </div>
+          <div class="viewer-canvas-area">
+            <div class="viewer-frame" id="viewerFrame" data-frame="urushi">
+              <div class="viewer-mat">
+                <img id="viewerImg" class="viewer-img" alt="鑑賞中の作品">
+              </div>
+            </div>
+          </div>
+          <div class="viewer-frame-bar" id="viewerFrameBar" aria-label="和風額縁の選択">
+            <button type="button" class="tool-pill-btn is-active" data-frame="urushi">黒漆・金縁</button>
+            <button type="button" class="tool-pill-btn" data-frame="kinpaku">金箔額</button>
+            <button type="button" class="tool-pill-btn" data-frame="shiraki">白木檜</button>
+            <button type="button" class="tool-pill-btn" data-frame="sumi">墨掛軸風</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 和モダン確認ダイアログモーダル -->
+      <div class="confirm-overlay hidden" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="confirm-card" id="confirmCard">
+          <div class="confirm-kicker">CONFIRM</div>
+          <h2 id="confirmTitle" class="confirm-title">確認</h2>
+          <p id="confirmMessage" class="confirm-message"></p>
+          <div class="confirm-actions">
+            <button type="button" id="confirmCancelBtn" class="btn btn-secondary">キャンセル</button>
+            <button type="button" id="confirmOkBtn" class="btn btn-primary">OK</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 保存済み画像・クリア記録モーダル -->
       <div class="gallery-overlay hidden" id="galleryOverlay" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
         <div class="gallery-card">
@@ -308,11 +515,20 @@
               <p class="gallery-subtitle">読み込んだ画像を選んで再挑戦できます（ピース記録をクリックするとその分割数で開始）</p>
             </div>
             <div class="gallery-header-actions">
-              <input type="file" id="importSaveInput" accept="application/json,.json" hidden>
-              <button type="button" id="importSaveBtn" class="btn btn-secondary">セーブデータ読込</button>
-              <button type="button" id="exportSaveBtn" class="btn btn-primary" disabled>セーブデータ出力</button>
+              <button type="button" id="galleryToSettingsBtn" class="btn btn-secondary btn-sm">データ管理（設定）</button>
               <button type="button" id="closeGalleryBtn" class="btn btn-secondary">閉じる</button>
             </div>
+          </div>
+          <div class="gallery-toolbar">
+            <input type="search" id="gallerySearchInput" class="select-input gallery-search-input" placeholder="画像名で検索..." aria-label="保存済み画像を検索">
+            <button type="button" id="galleryFavOnlyBtn" class="btn btn-secondary btn-sm gallery-fav-filter" aria-pressed="false">☆ お気に入りのみ</button>
+            <select id="gallerySortSelect" class="select-input gallery-sort-select" aria-label="並び替え">
+              <option value="recent" selected>最近遊んだ順</option>
+              <option value="newest">追加が新しい順</option>
+              <option value="clears">クリア回数順</option>
+              <option value="uncleared">未クリア優先</option>
+              <option value="name">名前順</option>
+            </select>
           </div>
           <div class="gallery-list" id="galleryList"></div>
         </div>
@@ -346,8 +562,17 @@
             </section>
 
             <section class="settings-section">
-              <h3 class="settings-section-title">効果音（配置・回転）</h3>
-              <p class="settings-desc">ピースをはめた時と回転した時の効果音を好みに合わせて変更できます。</p>
+              <h3 class="settings-section-title">効果音（配置・回転・音量）</h3>
+              <p class="settings-desc">ピースをはめた時と回転した時の効果音や音量を好みに合わせて変更できます。</p>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">効果音の音量</div>
+                  <div class="settings-row-meta" id="settingsSfxVolMeta">現在: 80%</div>
+                </div>
+                <div class="settings-sound-control">
+                  <input type="range" id="settingsSoundVolume" class="volume-slider volume-slider-lg" min="0" max="100" value="80" aria-label="効果音音量">
+                </div>
+              </div>
               <div class="settings-row">
                 <div class="settings-row-info">
                   <div class="settings-row-label">ピース配置時の音</div>
@@ -384,8 +609,9 @@
 
             <section class="settings-section">
               <h3 class="settings-section-title">セーブデータのインポート／エクスポート</h3>
-              <p class="settings-desc">取り込んだ画像・ピース別クリア記録・レベル情報を JSON ファイルで保存・復元します。</p>
+              <p class="settings-desc">取り込んだ画像・ピース別クリア記録・レベル・実績・デイリー記録を JSON ファイルで保存・復元します。</p>
               <div class="settings-actions">
+                <input type="file" id="importSaveInput" accept="application/json,.json" hidden>
                 <button type="button" id="settingsImportBtn" class="btn btn-secondary">インポート（読込）</button>
                 <button type="button" id="settingsExportBtn" class="btn btn-primary" disabled>エクスポート（出力）</button>
               </div>
