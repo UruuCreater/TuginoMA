@@ -3891,8 +3891,11 @@
     }
     const vw = previewViewport.clientWidth || 1;
     const vh = previewViewport.clientHeight || 1;
-    const baseW = previewFloatingImg.clientWidth || vw;
-    const baseH = previewFloatingImg.clientHeight || vh;
+    const natW = previewFloatingImg.naturalWidth || vw;
+    const natH = previewFloatingImg.naturalHeight || vh;
+    const fitScale = Math.min(vw / natW, vh / natH);
+    const baseW = natW * fitScale;
+    const baseH = natH * fitScale;
     const maxPanX = Math.max(0, (baseW * scale - vw) / 2 + 24);
     const maxPanY = Math.max(0, (baseH * scale - vh) / 2 + 24);
     state.previewView.x = Math.max(-maxPanX, Math.min(maxPanX, state.previewView.x));
