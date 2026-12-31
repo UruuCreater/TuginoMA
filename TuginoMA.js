@@ -4000,13 +4000,21 @@
 
       const thumbCanvas = document.createElement('canvas');
       const maxDim = 52;
-      const scale = Math.min(maxDim / Math.max(1, piece.offWidth), maxDim / Math.max(1, piece.offHeight));
-      const tw = Math.max(1, Math.round(piece.offWidth * scale));
-      const th = Math.max(1, Math.round(piece.offHeight * scale));
+      const rot = piece.rotation || 0;
+      const isQuarterTurn = rot === 90 || rot === 270;
+      const srcW = isQuarterTurn ? piece.offHeight : piece.offWidth;
+      const srcH = isQuarterTurn ? piece.offWidth : piece.offHeight;
+      const scale = Math.min(maxDim / Math.max(1, srcW), maxDim / Math.max(1, srcH));
+      const tw = Math.max(1, Math.round(srcW * scale));
+      const th = Math.max(1, Math.round(srcH * scale));
+      const drawW = piece.offWidth * scale;
+      const drawH = piece.offHeight * scale;
       thumbCanvas.width = tw;
       thumbCanvas.height = th;
       const tCtx = thumbCanvas.getContext('2d');
-      tCtx.drawImage(piece.canvas, 0, 0, tw, th);
+      tCtx.translate(tw / 2, th / 2);
+      if (rot) tCtx.rotate((rot * Math.PI) / 180);
+      tCtx.drawImage(piece.canvas, -drawW / 2, -drawH / 2, drawW, drawH);
       btn.appendChild(thumbCanvas);
 
       if (piece.isEdge) {
@@ -4136,6 +4144,7 @@
     clampGroupToCanvas(groupPieces);
     playRotateSound();
     handleSnapAfterDrop(groupPieces);
+    if (state.trayOpen) renderPieceTray();
     scheduleSaveSession();
     requestRender();
   }
