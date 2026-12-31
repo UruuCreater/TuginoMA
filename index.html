@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ツギノマ">
+  <title>ツギノマ</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2314171f' stroke='%23d8b468' stroke-width='2.2'/%3E%3Crect x='13' y='13' width='38' height='38' rx='4' fill='%231c202a' stroke='%23d8b468' stroke-width='1.6'/%3E%3Cpath d='M25.5 13v38M38.5 13v38M13 25.5h38M13 38.5h38' stroke='%23d8b468' stroke-opacity='0.35' stroke-width='1.2'/%3E%3Cpath d='M24 25h5.2c0-2.8 5.6-2.8 5.6 0H40v5.2c2.8 0 2.8 5.6 0 5.6V41H24v-5.2c2.8 0 2.8-5.6 0-5.6V25z' fill='%23f0cb78'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="TuginoMA.css">
+</head>
+<body>
+  <!-- 起動時スプラッシュ演出 -->
+  <div class="splash-overlay" id="splashOverlay" aria-label="オープニングロゴ">
+    <div class="splash-stage">
+      <div class="splash-scene" id="splashSceneCreator">
+        <div class="splash-rule" aria-hidden="true"></div>
+        <p class="splash-kicker">Created by</p>
+        <img src="uruu_logo.png" alt="Uruu" class="splash-creator-logo">
+        <div class="splash-rule" aria-hidden="true"></div>
+      </div>
+
+      <div class="splash-scene" id="splashSceneGemini">
+        <div class="splash-gemini-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="54" height="54">
+            <defs>
+              <linearGradient id="splashGeminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#93c5fd"/>
+                <stop offset="52%" stop-color="#c4b5fd"/>
+                <stop offset="100%" stop-color="#e2be72"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 4 C33.8 20 44 30.2 60 32 C44 33.8 33.8 44 32 60 C30.2 44 20 33.8 4 32 C20 30.2 30.2 20 32 4 Z" fill="url(#splashGeminiGrad)"/>
+          </svg>
+        </div>
+        <p class="splash-gemini-name">Gemini</p>
+      </div>
+    </div>
+    <p class="splash-skip-hint">Click or press any key to skip</p>
+  </div>
+
+  <div class="app-container">
+    <!-- 上部コントロールパネル -->
+    <header class="control-panel">
+      <div class="panel-group brand-group">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="26" height="26">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#14171f" stroke="#d8b468" stroke-width="2.2"/>
+            <rect x="13" y="13" width="38" height="38" rx="4" fill="#1c202a" stroke="#d8b468" stroke-width="1.6"/>
+            <path d="M25.5 13v38M38.5 13v38M13 25.5h38M13 38.5h38" stroke="#d8b468" stroke-opacity="0.35" stroke-width="1.2"/>
+            <path d="M24 25h5.2c0-2.8 5.6-2.8 5.6 0H40v5.2c2.8 0 2.8 5.6 0 5.6V41H24v-5.2c2.8 0 2.8-5.6 0-5.6V25z" fill="#f0cb78"/>
+          </svg>
+        </span>
+        <h1 class="app-title">ツギノマ</h1>
+      </div>
+
+      <div class="panel-group file-group">
+        <input type="file" id="imageInput" accept="image/*" hidden>
+        <button type="button" id="selectImageBtn" class="btn btn-primary">画像を選択</button>
+        <button type="button" id="openGalleryBtn" class="btn btn-secondary">
+          保存済み画像 <span id="savedCountBadge" class="count-badge">0</span>
+        </button>
+      </div>
+
+      <div class="panel-group grid-group">
+        <label class="control-label" for="presetSelect">分割数</label>
+        <select id="presetSelect" class="select-input" aria-label="ピース数プリセット">
+          <option value="3x3">3×3 (9)</option>
+          <option value="4x4" selected>4×4 (16)</option>
+          <option value="5x5">5×5 (25)</option>
+          <option value="6x6">6×6 (36)</option>
+          <option value="7x7">7×7 (49)</option>
+          <option value="8x8">8×8 (64)</option>
+          <option value="9x9">9×9 (81)</option>
+          <option value="10x10">10×10 (100)</option>
+          <option value="custom">カスタム</option>
+        </select>
+        <div class="custom-grid-inputs" aria-label="行数と列数">
+          <input type="number" id="rowsInput" class="number-input" min="2" max="15" value="4" title="行数">
+          <span class="multiply-sign">×</span>
+          <input type="number" id="colsInput" class="number-input" min="2" max="15" value="4" title="列数">
+        </div>
+        <button type="button" id="startBtn" class="btn btn-accent" disabled>開始 / シャッフル</button>
+      </div>
+
+      <div class="panel-group options-group">
+        <label class="toggle-chip" title="盤面に薄い完成図を表示します">
+          <input type="checkbox" id="guideToggle" checked>
+          <span>ガイド</span>
+        </label>
+        <label class="toggle-chip" title="未配置の枠（端・角）ピースのみを表示します">
+          <input type="checkbox" id="edgeOnlyToggle">
+          <span>枠のみ</span>
+        </label>
+        <label class="toggle-chip" title="透過画像などでも見やすいようピースの輪郭を強調します">
+          <input type="checkbox" id="outlineToggle">
+          <span>枠強調</span>
+        </label>
+        <label class="toggle-chip" title="ピースが90°回転した状態で開始します（右クリック / Rキーで回転・EXP 1.35倍）">
+          <input type="checkbox" id="rotationToggle">
+          <span>回転あり</span>
+        </label>
+        <label class="toggle-chip" title="効果音のON/OFFを切り替えます">
+          <input type="checkbox" id="soundToggle" checked>
+          <span>効果音</span>
+        </label>
+        <div class="toggle-chip bgm-chip" id="bgmChip" title="BGMのON/OFF・曲選択・音量を切り替えます">
+          <label class="bgm-toggle-label">
+            <input type="checkbox" id="bgmToggle" checked>
+            <span>BGM</span>
+          </label>
+          <select id="bgmTrackSelect" class="bgm-select" aria-label="BGMの曲を選択">
+            <option value="lofi" selected>深夜のローファイ</option>
+            <option value="musicbox">星空のオルゴール</option>
+            <option value="cafe">カフェ・ボサノバ</option>
+            <option value="forest">陽だまりのケルト笛</option>
+            <option value="sakura" disabled>🔒 夜桜の箏 (Lv.3)</option>
+            <option value="aurora" disabled>🔒 極光のアンビエント (Lv.6)</option>
+            <option value="nocturne" disabled>🔒 継ぎの間の夜想曲 (全実績)</option>
+          </select>
+          <input type="range" id="bgmVolume" class="volume-slider" min="0" max="100" value="50" aria-label="BGM音量">
+        </div>
+      </div>
+
+      <div class="panel-group status-group">
+        <div class="status-badge level-badge" id="levelBadge" title="現在のレベルと経験値">
+          <span class="status-label">Lv.<strong id="levelText" class="level-num">1</strong></span>
+          <div class="exp-bar-track" aria-hidden="true">
+            <div class="exp-bar-fill" id="headerExpFill"></div>
+          </div>
+          <span id="headerExpText" class="exp-mini-text">0/100</span>
+        </div>
+        <div class="status-badge difficulty-badge hidden" id="difficultyBadge" title="現在のパズル難易度">
+          <span class="status-label">難易度</span>
+          <span id="difficultyText" class="status-value">-</span>
+        </div>
+        <div class="status-badge">
+          <span class="status-label">完成</span>
+          <span id="progressText" class="status-value">0 / 0</span>
+        </div>
+        <div class="status-badge">
+          <span class="status-label">時間</span>
+          <span id="timerText" class="status-value">00:00</span>
+        </div>
+        <button type="button" id="openAchievementsBtn" class="btn btn-secondary btn-icon-text" title="実績一覧を開く">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          <span>実績</span>
+          <span id="achievementCountBadge" class="count-badge">0/8</span>
+        </button>
+        <button type="button" id="openSettingsBtn" class="btn btn-secondary btn-icon-text" title="設定を開く">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>設定</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインキャンバス領域 -->
+    <main class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="puzzleCanvas"></canvas>
+
+      <!-- パズル操作ツール（整列・ヒント） -->
+      <div class="play-tools hidden" id="playTools" aria-label="パズル補助操作">
+        <button type="button" id="arrangeBtn" class="tool-pill-btn" title="未配置のピースを盤面の外周へ綺麗に並べ直します">整列</button>
+        <button type="button" id="hintBtn" class="tool-pill-btn" title="未配置ピース1つと正解位置を金色に光らせます">ヒント</button>
+        <span id="rotationHintPill" class="rotation-tip hidden">右クリック / Rキーで回転</span>
+      </div>
+
+      <!-- 実績解除トースト -->
+      <div class="achievement-toast hidden" id="achievementToast" role="status" aria-live="polite">
+        <div class="achievement-toast-kicker">ACHIEVEMENT UNLOCKED</div>
+        <div class="achievement-toast-title" id="achievementToastTitle"></div>
+        <div class="achievement-toast-desc" id="achievementToastDesc"></div>
+      </div>
+
+      <!-- パズル拡大縮小コントロール -->
+      <div class="zoom-controls hidden" id="zoomControls" aria-label="パズルの拡大縮小">
+        <button type="button" id="zoomOutBtn" class="zoom-btn" title="縮小">−</button>
+        <button type="button" id="zoomResetBtn" class="zoom-reset-btn" title="表示倍率を100%にリセット">100%</button>
+        <button type="button" id="zoomInBtn" class="zoom-btn" title="拡大">＋</button>
+      </div>
+
+      <!-- 画像未読み込み時のドロップ案内 -->
+      <div class="empty-overlay" id="emptyOverlay">
+        <div class="empty-card">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="56" height="56">
+              <rect x="2" y="2" width="60" height="60" rx="14" fill="#14171f" stroke="#d8b468" stroke-width="2.2"/>
+              <rect x="13" y="13" width="38" height="38" rx="4" fill="#1c202a" stroke="#d8b468" stroke-width="1.6"/>
+              <path d="M25.5 13v38M38.5 13v38M13 25.5h38M13 38.5h38" stroke="#d8b468" stroke-opacity="0.35" stroke-width="1.2"/>
+              <path d="M24 25h5.2c0-2.8 5.6-2.8 5.6 0H40v5.2c2.8 0 2.8 5.6 0 5.6V41H24v-5.2c2.8 0 2.8-5.6 0-5.6V25z" fill="#f0cb78"/>
+            </svg>
+          </div>
+          <p class="empty-title">画像をドロップして、ひとときの継ぎの間へ</p>
+          <p class="empty-desc">ローカルの画像ファイルをここにドラッグ＆ドロップするか、<br>左上の「画像を選択」ボタンから読み込んでください。</p>
+          <div class="empty-actions">
+            <button type="button" id="resumeSessionBtn" class="btn btn-accent hidden">前回の続きから再開</button>
+            <button type="button" id="emptySelectBtn" class="btn btn-primary">画像を選択する</button>
+            <button type="button" id="emptyGalleryBtn" class="btn btn-secondary hidden">保存済みから挑戦</button>
+          </div>
+          <div class="sample-section">
+            <p class="sample-heading">サンプル画像ですぐに遊ぶ</p>
+            <div class="sample-grid" id="sampleGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ドラッグオーバー時の視覚フィードバック -->
+      <div class="drop-indicator" id="dropIndicator" aria-hidden="true">
+        <div class="drop-indicator-inner">ここに画像をドロップして読み込み</div>
+      </div>
+
+      <!-- クリア演出モーダル -->
+      <div class="clear-overlay hidden" id="clearOverlay" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+        <div class="clear-card">
+          <div class="clear-badge">CLEAR!</div>
+          <h2 id="clearTitle" class="clear-title">パズル完成！</h2>
+          <p class="clear-stats">
+            ピース数: <strong id="clearPieces">16</strong> ／ クリア時間: <strong id="clearTime">00:00</strong>
+          </p>
+          <p class="clear-record hidden" id="clearRecordText"></p>
+          <div class="clear-exp-box" id="clearExpBox">
+            <div class="clear-exp-head">
+              <span id="clearDifficultyDetail" class="clear-exp-diff">難易度: 中級</span>
+              <span id="clearExpGain" class="clear-exp-gain">+0 EXP</span>
+            </div>
+            <div class="clear-exp-bar-row">
+              <span id="clearLevelLabel" class="clear-level-label">Lv.1</span>
+              <div class="exp-bar-track exp-bar-lg">
+                <div class="exp-bar-fill" id="clearExpFill"></div>
+              </div>
+              <span id="clearExpProgress" class="clear-exp-progress">0 / 100</span>
+            </div>
+          </div>
+          <div class="clear-actions">
+            <button type="button" id="replayBtn" class="btn btn-accent">もう一度シャッフル</button>
+            <button type="button" id="closeClearBtn" class="btn btn-secondary">完成図を見る</button>
+            <button type="button" id="clearSelectImageBtn" class="btn btn-primary">新規画像を選択</button>
+            <button type="button" id="clearOpenGalleryBtn" class="btn btn-secondary">保存済みから選ぶ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- レベルアップ演出モーダル -->
+      <div class="levelup-overlay hidden" id="levelUpOverlay" role="dialog" aria-modal="true" aria-labelledby="levelUpTitle">
+        <div class="levelup-particles" id="levelUpParticles" aria-hidden="true"></div>
+        <div class="levelup-ring levelup-ring-1" aria-hidden="true"></div>
+        <div class="levelup-ring levelup-ring-2" aria-hidden="true"></div>
+        <div class="levelup-card">
+          <div class="levelup-kicker">GOLD KINTSUGI RANK</div>
+          <h2 id="levelUpTitle" class="levelup-title">LEVEL UP!</h2>
+          <div class="levelup-levels">
+            <span class="levelup-prev" id="levelUpPrev">Lv.1</span>
+            <span class="levelup-arrow" aria-hidden="true">→</span>
+            <span class="levelup-next" id="levelUpNext">Lv.2</span>
+          </div>
+          <p class="levelup-rank-title" id="levelUpRankTitle">一人前継ぎ師</p>
+          <p class="levelup-sub" id="levelUpSub">+120 EXP 獲得</p>
+          <div class="levelup-unlocks hidden" id="levelUpUnlocks"></div>
+          <button type="button" id="closeLevelUpBtn" class="btn btn-primary">次へ</button>
+        </div>
+      </div>
+
+      <!-- 実績モーダル -->
+      <div class="achievements-overlay hidden" id="achievementsOverlay" role="dialog" aria-modal="true" aria-labelledby="achievementsTitle">
+        <div class="achievements-card">
+          <div class="gallery-header">
+            <div>
+              <h2 id="achievementsTitle" class="gallery-title">実績</h2>
+              <p class="gallery-subtitle" id="achievementsSummary">達成数: 0 / 8</p>
+            </div>
+            <button type="button" id="closeAchievementsBtn" class="btn btn-secondary">閉じる</button>
+          </div>
+          <div class="master-banner hidden" id="achievementsMasterBanner">
+            ✦ 全実績コンプリート達成 — 特別称号・金継ぎ装飾・限定背景「金箔の夜空」・限定BGM「継ぎの間の夜想曲」・限定アート「金箔の百花繚乱」・金箔スナップ演出・常時EXP+20% 解放済み
+          </div>
+          <div class="achievements-grid" id="achievementsList"></div>
+        </div>
+      </div>
+
+      <!-- 保存済み画像・クリア記録モーダル -->
+      <div class="gallery-overlay hidden" id="galleryOverlay" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+        <div class="gallery-card">
+          <div class="gallery-header">
+            <div>
+              <h2 id="galleryTitle" class="gallery-title">保存済み画像・クリア記録</h2>
+              <p class="gallery-subtitle">読み込んだ画像を選んで再挑戦できます（ピース記録をクリックするとその分割数で開始）</p>
+            </div>
+            <div class="gallery-header-actions">
+              <input type="file" id="importSaveInput" accept="application/json,.json" hidden>
+              <button type="button" id="importSaveBtn" class="btn btn-secondary">セーブデータ読込</button>
+              <button type="button" id="exportSaveBtn" class="btn btn-primary" disabled>セーブデータ出力</button>
+              <button type="button" id="closeGalleryBtn" class="btn btn-secondary">閉じる</button>
+            </div>
+          </div>
+          <div class="gallery-list" id="galleryList"></div>
+        </div>
+      </div>
+
+      <!-- 設定モーダル -->
+      <div class="settings-overlay hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-card">
+          <div class="gallery-header">
+            <div>
+              <h2 id="settingsTitle" class="gallery-title">設定</h2>
+              <p class="gallery-subtitle">セーブデータのバックアップ・復元や各種データのリセットを行えます</p>
+            </div>
+            <button type="button" id="closeSettingsBtn" class="btn btn-secondary">閉じる</button>
+          </div>
+          <div class="settings-body">
+            <section class="settings-section">
+              <h3 class="settings-section-title">背景文様・演出（レベル／全実績解放）</h3>
+              <p class="settings-desc">レベルアップや全実績コンプリートで特別な背景文様・演出が解放されます。</p>
+              <div class="bg-theme-grid" id="bgThemeGrid"></div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">金箔スナップ演出</div>
+                  <div class="settings-row-meta" id="goldSnapMeta">🔒 全実績コンプリートで解放</div>
+                </div>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="goldSnapToggle" disabled>
+                  <span>ON / OFF</span>
+                </label>
+              </div>
+            </section>
+
+            <section class="settings-section">
+              <h3 class="settings-section-title">効果音（配置・回転）</h3>
+              <p class="settings-desc">ピースをはめた時と回転した時の効果音を好みに合わせて変更できます。</p>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">ピース配置時の音</div>
+                  <div class="settings-row-meta">盤面や隣接ピースに吸着したときの効果音</div>
+                </div>
+                <div class="settings-sound-control">
+                  <select id="snapSoundSelect" class="select-input" aria-label="ピース配置時の音を選択">
+                    <option value="classic" selected>標準（カチッ）</option>
+                    <option value="wood">木駒（コツン）</option>
+                    <option value="chime">風鈴（チリン）</option>
+                    <option value="koto">箏の撥ね（ベン）</option>
+                    <option value="bubble">水滴（ポチャン）</option>
+                  </select>
+                  <button type="button" id="previewSnapSoundBtn" class="btn btn-secondary btn-sm">試聴</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">ピース回転時の音</div>
+                  <div class="settings-row-meta">回転ありモードで90°回転したときの効果音</div>
+                </div>
+                <div class="settings-sound-control">
+                  <select id="rotateSoundSelect" class="select-input" aria-label="ピース回転時の音を選択">
+                    <option value="tick" selected>軽いクリック（カチ）</option>
+                    <option value="wood">木音（カッ）</option>
+                    <option value="swish">紙すべり（シュッ）</option>
+                    <option value="bell">小鈴（リン）</option>
+                    <option value="pop">やわらかポップ（ポッ）</option>
+                  </select>
+                  <button type="button" id="previewRotateSoundBtn" class="btn btn-secondary btn-sm">試聴</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-section">
+              <h3 class="settings-section-title">セーブデータのインポート／エクスポート</h3>
+              <p class="settings-desc">取り込んだ画像・ピース別クリア記録・レベル情報を JSON ファイルで保存・復元します。</p>
+              <div class="settings-actions">
+                <button type="button" id="settingsImportBtn" class="btn btn-secondary">インポート（読込）</button>
+                <button type="button" id="settingsExportBtn" class="btn btn-primary" disabled>エクスポート（出力）</button>
+              </div>
+            </section>
+
+            <section class="settings-section settings-section-danger">
+              <h3 class="settings-section-title">データのリセット</h3>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">取り込んだ画像のリセット</div>
+                  <div class="settings-row-meta" id="settingsImagesSummary">保存済み画像: 0件</div>
+                </div>
+                <button type="button" id="resetImagesBtn" class="btn btn-danger btn-sm" disabled>画像をリセット</button>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">レベルのリセット</div>
+                  <div class="settings-row-meta" id="settingsLevelSummary">現在: Lv.1（累計 0 EXP）</div>
+                </div>
+                <button type="button" id="resetLevelBtn" class="btn btn-danger btn-sm" disabled>レベルをリセット</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="TuginoMA.js"></script>
+</body>
+</html>
