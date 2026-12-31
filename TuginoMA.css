@@ -2566,6 +2566,24 @@ body {
   margin-top: 2px;
 }
 
+.settings-qr-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.settings-qr-img {
+  display: block;
+  width: 168px;
+  height: 168px;
+  padding: 8px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 2px solid rgba(226, 190, 114, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  object-fit: contain;
+}
+
 .settings-sound-control {
   display: inline-flex;
   align-items: center;

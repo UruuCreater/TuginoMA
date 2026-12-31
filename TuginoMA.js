@@ -174,8 +174,10 @@
   const settingsExportBtn = document.getElementById('settingsExportBtn');
   const resetImagesBtn = document.getElementById('resetImagesBtn');
   const resetLevelBtn = document.getElementById('resetLevelBtn');
+  const resetAchievementsBtn = document.getElementById('resetAchievementsBtn');
   const settingsImagesSummary = document.getElementById('settingsImagesSummary');
   const settingsLevelSummary = document.getElementById('settingsLevelSummary');
+  const settingsAchievementsSummary = document.getElementById('settingsAchievementsSummary');
   const splashOverlay = document.getElementById('splashOverlay');
   const splashSceneCreator = document.getElementById('splashSceneCreator');
   const splashSceneGemini = document.getElementById('splashSceneGemini');
@@ -5443,12 +5445,18 @@
   function updateSettingsUi() {
     const imgCount = state.savedImages.length;
     const { level, totalExp } = state.profile;
-    const canExport = imgCount > 0 || totalExp > 0;
+    const achCount = (state.profile.achievements || []).length;
+    const totalPieces = state.profile.totalPiecesPlaced || 0;
+    const canExport = imgCount > 0 || totalExp > 0 || achCount > 0;
     settingsExportBtn.disabled = !canExport;
     resetImagesBtn.disabled = imgCount === 0;
     resetLevelBtn.disabled = level <= 1 && totalExp <= 0;
+    if (resetAchievementsBtn) resetAchievementsBtn.disabled = achCount === 0 && totalPieces === 0;
     settingsImagesSummary.textContent = `保存済み画像: ${imgCount}件`;
     settingsLevelSummary.textContent = `現在: Lv.${level}（${getRankTitleForLevel(level)} ／ 累計 ${totalExp} EXP）`;
+    if (settingsAchievementsSummary) {
+      settingsAchievementsSummary.textContent = `達成数: ${achCount} / ${ACHIEVEMENTS.length}（累計配置 ${totalPieces}P）`;
+    }
     if (snapSoundSelect) snapSoundSelect.value = state.profile.snapSound || 'classic';
     if (rotateSoundSelect) rotateSoundSelect.value = state.profile.rotateSound || 'tick';
     syncSoundUi();
@@ -5516,6 +5524,28 @@
     updateLevelUi();
     updateAchievementsUi();
     showAppToast('レベルと経験値をリセットしました', 'success');
+  }
+
+  async function resetPlayerAchievements() {
+    const achCount = (state.profile.achievements || []).length;
+    const totalPieces = state.profile.totalPiecesPlaced || 0;
+    if (achCount === 0 && totalPieces === 0) return;
+
+    const confirmed = await showConfirmDialog({
+      title: '実績のリセット',
+      message: `達成済みの実績（${achCount} / ${ACHIEVEMENTS.length}）と累計配置ピース数（${totalPieces}P）をリセットしますか？\nこの操作は元に戻せません。`,
+      confirmText: 'リセットする',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    state.profile.achievements = [];
+    state.profile.totalPiecesPlaced = 0;
+    savePlayerProfile();
+    updateLevelUi();
+    updateAchievementsUi();
+    updateDifficultyBadge(state.rows, state.cols);
+    showAppToast('実績をリセットしました', 'success');
   }
 
   function resetToEmptyState() {
@@ -7069,6 +7099,7 @@
   settingsExportBtn.addEventListener('click', exportSaveData);
   resetImagesBtn.addEventListener('click', resetAllSavedImages);
   resetLevelBtn.addEventListener('click', resetPlayerLevel);
+  if (resetAchievementsBtn) resetAchievementsBtn.addEventListener('click', resetPlayerAchievements);
   goldSnapToggle.addEventListener('change', () => {
     if (!isAllAchievementsUnlocked()) return;
     state.profile.goldSnapEffect = goldSnapToggle.checked;
