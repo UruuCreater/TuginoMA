@@ -130,7 +130,13 @@
   const focusMiniStatus = document.getElementById('focusMiniStatus');
   const exitFocusBtn = document.getElementById('exitFocusBtn');
   const previewFloating = document.getElementById('previewFloating');
+  const previewViewport = document.getElementById('previewViewport');
   const previewFloatingImg = document.getElementById('previewFloatingImg');
+  const previewZoomControls = document.getElementById('previewZoomControls');
+  const previewZoomOutBtn = document.getElementById('previewZoomOutBtn');
+  const previewZoomResetBtn = document.getElementById('previewZoomResetBtn');
+  const previewZoomInBtn = document.getElementById('previewZoomInBtn');
+  const previewShrinkBtn = document.getElementById('previewShrinkBtn');
   const closePreviewBtn = document.getElementById('closePreviewBtn');
   const pauseOverlay = document.getElementById('pauseOverlay');
   const pauseStatsText = document.getElementById('pauseStatsText');
@@ -260,6 +266,19 @@
     focusMode: false,
     previewPinned: false,
     previewPeek: false,
+    previewExpanded: false,
+    previewView: {
+      scale: 1,
+      x: 0,
+      y: 0,
+      panning: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      moved: false
+    },
     trayOpen: false,
     trayFilter: 'all',
     selectedGroupId: null,
@@ -3846,10 +3865,99 @@
     updateUndoBtn();
   }
 
+  const PREVIEW_MIN_ZOOM = 1;
+  const PREVIEW_MAX_ZOOM = 5;
+  const previewActivePointers = new Map();
+  let previewPinchState = null;
+
+  function resetPreviewZoom() {
+    state.previewView.scale = 1;
+    state.previewView.x = 0;
+    state.previewView.y = 0;
+    state.previewView.panning = false;
+    state.previewView.pointerId = null;
+    previewActivePointers.clear();
+    previewPinchState = null;
+    applyPreviewTransform();
+  }
+
+  function clampPreviewPan() {
+    if (!previewViewport || !previewFloatingImg) return;
+    const scale = state.previewView.scale;
+    if (scale <= 1.001) {
+      state.previewView.x = 0;
+      state.previewView.y = 0;
+      return;
+    }
+    const vw = previewViewport.clientWidth || 1;
+    const vh = previewViewport.clientHeight || 1;
+    const baseW = previewFloatingImg.clientWidth || vw;
+    const baseH = previewFloatingImg.clientHeight || vh;
+    const maxPanX = Math.max(0, (baseW * scale - vw) / 2 + 24);
+    const maxPanY = Math.max(0, (baseH * scale - vh) / 2 + 24);
+    state.previewView.x = Math.max(-maxPanX, Math.min(maxPanX, state.previewView.x));
+    state.previewView.y = Math.max(-maxPanY, Math.min(maxPanY, state.previewView.y));
+  }
+
+  function applyPreviewTransform() {
+    const pv = state.previewView;
+    clampPreviewPan();
+    const isZoomed = state.previewExpanded && pv.scale > 1.01;
+    if (previewFloatingImg) {
+      previewFloatingImg.style.transform = state.previewExpanded
+        ? `translate(${pv.x.toFixed(1)}px, ${pv.y.toFixed(1)}px) scale(${pv.scale.toFixed(3)})`
+        : '';
+    }
+    if (previewFloating) {
+      previewFloating.classList.toggle('is-zoomed', isZoomed);
+      previewFloating.classList.toggle('is-panning', isZoomed && pv.panning);
+    }
+    if (previewZoomResetBtn) {
+      previewZoomResetBtn.textContent = `${Math.round(pv.scale * 100)}%`;
+    }
+    if (previewZoomOutBtn) previewZoomOutBtn.disabled = pv.scale <= PREVIEW_MIN_ZOOM + 0.001;
+    if (previewZoomInBtn) previewZoomInBtn.disabled = pv.scale >= PREVIEW_MAX_ZOOM - 0.001;
+  }
+
+  function zoomPreviewAt(nextScale, clientX = null, clientY = null) {
+    if (!state.previewExpanded || !previewViewport) return;
+    const prevScale = state.previewView.scale;
+    const clamped = Math.max(PREVIEW_MIN_ZOOM, Math.min(PREVIEW_MAX_ZOOM, nextScale));
+    if (Math.abs(clamped - prevScale) < 0.0005) return;
+
+    if (clientX !== null && clientY !== null) {
+      const rect = previewViewport.getBoundingClientRect();
+      const cx = clientX - (rect.left + rect.width / 2);
+      const cy = clientY - (rect.top + rect.height / 2);
+      const ratio = clamped / prevScale;
+      state.previewView.x = cx - (cx - state.previewView.x) * ratio;
+      state.previewView.y = cy - (cy - state.previewView.y) * ratio;
+    } else {
+      const ratio = clamped / prevScale;
+      state.previewView.x *= ratio;
+      state.previewView.y *= ratio;
+    }
+    state.previewView.scale = clamped;
+    applyPreviewTransform();
+  }
+
   function syncPreviewFloating() {
     if (!previewFloating) return;
     const show = Boolean(state.image && !state.isCleared && !state.isPaused && (state.previewPinned || state.previewPeek));
+    if (!show) {
+      state.previewExpanded = false;
+      resetPreviewZoom();
+    }
     previewFloating.classList.toggle('hidden', !show);
+    previewFloating.classList.toggle('is-expanded', show && state.previewExpanded);
+    if (previewZoomControls) {
+      previewZoomControls.classList.toggle('hidden', !(show && state.previewExpanded));
+    }
+    if (!state.previewExpanded) {
+      resetPreviewZoom();
+    } else {
+      applyPreviewTransform();
+    }
     if (previewToggleBtn) previewToggleBtn.classList.toggle('is-active', state.previewPinned);
   }
 
@@ -7331,8 +7439,150 @@
     closePreviewBtn.addEventListener('click', () => {
       state.previewPinned = false;
       state.previewPeek = false;
+      state.previewExpanded = false;
       syncPreviewFloating();
     });
+  }
+
+  if (previewShrinkBtn) {
+    previewShrinkBtn.addEventListener('click', () => {
+      state.previewExpanded = false;
+      syncPreviewFloating();
+    });
+  }
+
+  if (previewZoomInBtn) {
+    previewZoomInBtn.addEventListener('click', () => zoomPreviewAt(state.previewView.scale * 1.3));
+  }
+  if (previewZoomOutBtn) {
+    previewZoomOutBtn.addEventListener('click', () => zoomPreviewAt(state.previewView.scale / 1.3));
+  }
+  if (previewZoomResetBtn) {
+    previewZoomResetBtn.addEventListener('click', resetPreviewZoom);
+  }
+
+  if (previewFloatingImg) {
+    previewFloatingImg.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+
+  if (previewViewport) {
+    previewViewport.addEventListener('dragstart', (e) => e.preventDefault());
+
+    previewViewport.addEventListener(
+      'wheel',
+      (e) => {
+        if (!state.previewExpanded) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+        zoomPreviewAt(state.previewView.scale * factor, e.clientX, e.clientY);
+      },
+      { passive: false }
+    );
+
+    previewViewport.addEventListener('dblclick', (e) => {
+      if (!state.previewExpanded) return;
+      e.preventDefault();
+      if (state.previewView.scale > 1.05) {
+        resetPreviewZoom();
+      } else {
+        zoomPreviewAt(2.2, e.clientX, e.clientY);
+      }
+    });
+
+    previewViewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      previewActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (state.previewExpanded && previewActivePointers.size === 2) {
+        state.previewView.panning = false;
+        state.previewView.pointerId = null;
+        const pts = Array.from(previewActivePointers.values());
+        previewPinchState = {
+          lastDist: Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+          lastMidX: (pts[0].x + pts[1].x) / 2,
+          lastMidY: (pts[0].y + pts[1].y) / 2
+        };
+        previewViewport.setPointerCapture(e.pointerId);
+        return;
+      }
+
+      state.previewView.pointerId = e.pointerId;
+      state.previewView.startX = e.clientX;
+      state.previewView.startY = e.clientY;
+      state.previewView.lastX = e.clientX;
+      state.previewView.lastY = e.clientY;
+      state.previewView.moved = false;
+      state.previewView.panning = state.previewExpanded && state.previewView.scale > 1.01;
+      previewViewport.setPointerCapture(e.pointerId);
+      applyPreviewTransform();
+    });
+
+    previewViewport.addEventListener('pointermove', (e) => {
+      if (previewActivePointers.has(e.pointerId)) {
+        previewActivePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (previewPinchState && previewActivePointers.size === 2 && state.previewExpanded) {
+        const pts = Array.from(previewActivePointers.values());
+        const dist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        state.previewView.x += midX - previewPinchState.lastMidX;
+        state.previewView.y += midY - previewPinchState.lastMidY;
+        const factor = dist / previewPinchState.lastDist;
+        previewPinchState.lastDist = dist;
+        previewPinchState.lastMidX = midX;
+        previewPinchState.lastMidY = midY;
+        state.previewView.moved = true;
+        zoomPreviewAt(state.previewView.scale * factor, midX, midY);
+        return;
+      }
+
+      if (e.pointerId !== state.previewView.pointerId) return;
+      if (Math.hypot(e.clientX - state.previewView.startX, e.clientY - state.previewView.startY) > 5) {
+        state.previewView.moved = true;
+      }
+      if (state.previewView.panning) {
+        state.previewView.x += e.clientX - state.previewView.lastX;
+        state.previewView.y += e.clientY - state.previewView.lastY;
+        state.previewView.lastX = e.clientX;
+        state.previewView.lastY = e.clientY;
+        applyPreviewTransform();
+      }
+    });
+
+    const endPreviewPointer = (e) => {
+      previewActivePointers.delete(e.pointerId);
+      if (previewActivePointers.size < 2) {
+        previewPinchState = null;
+      }
+      if (previewViewport.hasPointerCapture(e.pointerId)) {
+        previewViewport.releasePointerCapture(e.pointerId);
+      }
+      if (e.pointerId !== state.previewView.pointerId) return;
+
+      const wasTap = !state.previewView.moved && e.type === 'pointerup';
+      state.previewView.panning = false;
+      state.previewView.pointerId = null;
+
+      if (wasTap) {
+        if (!state.previewExpanded) {
+          state.previewExpanded = true;
+          syncPreviewFloating();
+          return;
+        }
+        if (state.previewView.scale <= 1.01) {
+          state.previewExpanded = false;
+          syncPreviewFloating();
+          return;
+        }
+      }
+      applyPreviewTransform();
+    };
+    previewViewport.addEventListener('pointerup', endPreviewPointer);
+    previewViewport.addEventListener('pointercancel', endPreviewPointer);
   }
 
   if (rotateSelectedBtn) {
@@ -7505,6 +7755,9 @@
     if (e.key === 'Escape') {
       if (confirmOverlay && !confirmOverlay.classList.contains('hidden')) {
         resolveConfirmDialog(false);
+      } else if (state.previewExpanded) {
+        state.previewExpanded = false;
+        syncPreviewFloating();
       } else if (viewerOverlay && !viewerOverlay.classList.contains('hidden')) {
         closeArtworkViewer();
       } else if (statsOverlay && !statsOverlay.classList.contains('hidden')) {
@@ -7670,8 +7923,12 @@
   zoomOutBtn.addEventListener('click', () => zoomByFactor(1 / 1.2));
   zoomResetBtn.addEventListener('click', resetView);
 
-  // 画面への画像ドラッグ＆ドロップ読み込み
+  // 画面への画像ドラッグ＆ドロップ読み込み（外部ファイルドラッグのみ反応）
   let dragDepth = 0;
+
+  function isFileDragEvent(e) {
+    return Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+  }
 
   window.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -7682,12 +7939,14 @@
   });
 
   canvasWrapper.addEventListener('dragenter', (e) => {
+    if (!isFileDragEvent(e)) return;
     e.preventDefault();
     dragDepth++;
     canvasWrapper.classList.add('drag-over');
   });
 
   canvasWrapper.addEventListener('dragleave', (e) => {
+    if (!isFileDragEvent(e)) return;
     e.preventDefault();
     dragDepth = Math.max(0, dragDepth - 1);
     if (dragDepth === 0) {
@@ -7696,6 +7955,7 @@
   });
 
   canvasWrapper.addEventListener('dragover', (e) => {
+    if (!isFileDragEvent(e)) return;
     e.preventDefault();
     if (e.dataTransfer) {
       e.dataTransfer.dropEffect = 'copy';
@@ -7706,6 +7966,7 @@
     e.preventDefault();
     dragDepth = 0;
     canvasWrapper.classList.remove('drag-over');
+    if (!isFileDragEvent(e)) return;
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (file) {
       loadImageFile(file);

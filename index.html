@@ -212,9 +212,19 @@
       <div class="preview-floating hidden" id="previewFloating" aria-label="完成図プレビュー">
         <div class="preview-floating-head">
           <span class="preview-floating-title">完成図プレビュー</span>
-          <button type="button" id="closePreviewBtn" class="preview-close-btn" title="プレビューを閉じる">✕</button>
+          <div class="preview-head-actions">
+            <div class="preview-zoom-bar hidden" id="previewZoomControls" aria-label="プレビュー拡大縮小">
+              <button type="button" id="previewZoomOutBtn" class="preview-zoom-btn" title="縮小">−</button>
+              <button type="button" id="previewZoomResetBtn" class="preview-zoom-reset" title="100%に戻す">100%</button>
+              <button type="button" id="previewZoomInBtn" class="preview-zoom-btn" title="拡大">＋</button>
+              <button type="button" id="previewShrinkBtn" class="preview-zoom-reset" title="小窓サイズに戻す">小窓</button>
+            </div>
+            <button type="button" id="closePreviewBtn" class="preview-close-btn" title="プレビューを閉じる">✕</button>
+          </div>
         </div>
-        <img id="previewFloatingImg" class="preview-floating-img" alt="完成図プレビュー">
+        <div class="preview-viewport" id="previewViewport">
+          <img id="previewFloatingImg" class="preview-floating-img" alt="完成図プレビュー" draggable="false" title="クリック／タップで拡大・縮小（拡大時はホイール／ピンチで自在にズーム）">
+        </div>
       </div>
 
       <!-- タイムラプス再生中バナー -->
