@@ -51,10 +51,13 @@
       <img src="TuginoMA.png" alt="ツギノマ" class="title-art-img" draggable="false">
     </picture>
     <div class="title-vignette" aria-hidden="true"></div>
-    <div class="title-prompt-wrap" aria-hidden="true">
-      <span class="title-prompt-line"></span>
-      <p class="title-prompt-text">クリック / タップしてはじめる</p>
-      <span class="title-prompt-line"></span>
+    <div class="title-bottom-ui">
+      <div class="title-prompt-wrap" aria-hidden="true">
+        <span class="title-prompt-line"></span>
+        <p class="title-prompt-text" id="titlePromptText">クリック / タップしてはじめる</p>
+        <span class="title-prompt-line"></span>
+      </div>
+      <button type="button" id="titleResumeBtn" class="title-resume-btn hidden">前回の続きから再開</button>
     </div>
   </div>
 
@@ -62,7 +65,7 @@
     <!-- 上部コントロールパネル -->
     <header class="control-panel" id="controlPanel">
       <div class="panel-group brand-group">
-        <div class="brand-left">
+        <div class="brand-left brand-home-trigger" id="brandHomeBtn" role="button" tabindex="0" title="タイトル画面へ戻る">
           <span class="brand-emblem" aria-hidden="true">
             <svg viewBox="0 0 64 64" width="26" height="26">
               <rect x="2" y="2" width="60" height="60" rx="14" fill="#14171f" stroke="#d8b468" stroke-width="2.2"/>
@@ -136,6 +139,10 @@
           <input type="checkbox" id="rotationToggle" checked>
           <span>回転あり</span>
         </label>
+        <label class="toggle-chip" title="盤面の枠・ガイド・座標吸着を無効にし、ピース同士の結合だけで完成させるハードモード（EXP 1.40倍）">
+          <input type="checkbox" id="freeModeToggle">
+          <span>枠なし</span>
+        </label>
         <div class="toggle-chip sound-chip" id="soundChip" title="効果音のON/OFF・音量を切り替えます">
           <label class="bgm-toggle-label">
             <input type="checkbox" id="soundToggle" checked>
@@ -158,6 +165,16 @@
             <option value="nocturne" disabled>🔒 継ぎの間の夜想曲 (全実績)</option>
           </select>
           <input type="range" id="bgmVolume" class="volume-slider" min="0" max="100" value="50" aria-label="BGM音量">
+        </div>
+        <div class="toggle-chip ambient-chip is-muted" id="ambientChip" title="BGMと別に重ねられる環境音（雨音・囲炉裏・夜の風）">
+          <span class="ambient-label">環境音</span>
+          <select id="ambientSelect" class="bgm-select" aria-label="環境音を選択">
+            <option value="off" selected>なし</option>
+            <option value="rain">しとしと雨音</option>
+            <option value="fire">囲炉裏の薪</option>
+            <option value="night">夜の風と虫</option>
+          </select>
+          <input type="range" id="ambientVolume" class="volume-slider" min="0" max="100" value="40" aria-label="環境音音量">
         </div>
       </div>
 
@@ -199,7 +216,7 @@
             <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
           </svg>
           <span>実績</span>
-          <span id="achievementCountBadge" class="count-badge">0/8</span>
+          <span id="achievementCountBadge" class="count-badge">0/9</span>
         </button>
         <button type="button" id="openSettingsBtn" class="btn btn-secondary btn-icon-text" title="設定を開く">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -255,17 +272,19 @@
             <button type="button" class="tray-tab-btn is-active" data-tray-filter="all">すべて</button>
             <button type="button" class="tray-tab-btn" data-tray-filter="edge">枠のみ</button>
             <button type="button" class="tray-tab-btn" data-tray-filter="color">色順</button>
+            <button type="button" class="tray-tab-btn" data-tray-filter="pinned">仮置き <span id="trayPinnedCount">0</span></button>
           </div>
           <button type="button" id="closeTrayBtn" class="preview-close-btn" title="トレイを閉じる">✕</button>
         </div>
         <div class="piece-tray-list" id="pieceTrayList"></div>
       </div>
 
-      <!-- パズル操作ツール（戻す・整列・色順・トレイ・ヒント・完成図・回転・ポーズ・集中） -->
+      <!-- パズル操作ツール（戻す・整列・色順・範囲選択・トレイ・ヒント・完成図・回転・ポーズ・集中） -->
       <div class="play-tools hidden" id="playTools" aria-label="パズル補助操作">
         <button type="button" id="undoBtn" class="tool-pill-btn" title="直前の操作を元に戻します（Ctrl+Z）" disabled>戻す</button>
         <button type="button" id="arrangeBtn" class="tool-pill-btn" title="未配置のピースを盤面の外周へ綺麗に並べ直します">整列</button>
         <button type="button" id="colorSortBtn" class="tool-pill-btn" title="未配置ピースを色味・明るさ順に並べ替えます">色順</button>
+        <button type="button" id="boxSelectBtn" class="tool-pill-btn" title="ドラッグで複数ピースを範囲選択してまとめて移動できます（Shift+ドラッグでも可）">範囲選択</button>
         <button type="button" id="trayToggleBtn" class="tool-pill-btn" title="未配置ピースを一覧表示するトレイを開閉します">トレイ</button>
         <button type="button" id="hintBtn" class="tool-pill-btn" title="未配置ピース1つと正解位置を金色に光らせます">ヒント</button>
         <button type="button" id="previewToggleBtn" class="tool-pill-btn" title="完成図のミニ窓を表示／非表示（Spaceキー長押しでも確認可能）">完成図</button>
@@ -307,8 +326,10 @@
         </div>
       </div>
 
-      <!-- パズル拡大縮小コントロール -->
-      <div class="zoom-controls hidden" id="zoomControls" aria-label="パズルの拡大縮小">
+      <!-- パズル拡大縮小・視点移動コントロール -->
+      <div class="zoom-controls hidden" id="zoomControls" aria-label="パズルの拡大縮小と視点移動">
+        <button type="button" id="panLockBtn" class="zoom-btn zoom-pan-btn" title="視点移動専用モード（ONの間はピースを掴まずに盤面を移動できます）" aria-pressed="false">✋</button>
+        <span class="zoom-divider" aria-hidden="true"></span>
         <button type="button" id="zoomOutBtn" class="zoom-btn" title="縮小">−</button>
         <button type="button" id="zoomResetBtn" class="zoom-reset-btn" title="表示倍率を100%にリセット">100%</button>
         <button type="button" id="zoomInBtn" class="zoom-btn" title="拡大">＋</button>
@@ -350,7 +371,10 @@
             </div>
           </div>
           <div class="sample-section">
-            <p class="sample-heading">サンプル画像ですぐに遊ぶ</p>
+            <div class="sample-section-head">
+              <p class="sample-heading">和風画廊（内蔵アートコレクション）</p>
+              <span class="sample-gallery-count" id="sampleGalleryCount">0 / 8 解放</span>
+            </div>
             <div class="sample-grid" id="sampleGrid"></div>
           </div>
         </div>
@@ -422,7 +446,7 @@
           <div class="gallery-header">
             <div>
               <h2 id="achievementsTitle" class="gallery-title">実績</h2>
-              <p class="gallery-subtitle" id="achievementsSummary">達成数: 0 / 8</p>
+              <p class="gallery-subtitle" id="achievementsSummary">達成数: 0 / 9</p>
             </div>
             <button type="button" id="closeAchievementsBtn" class="btn btn-secondary">閉じる</button>
           </div>
@@ -583,6 +607,54 @@
                   <span>ON / OFF</span>
                 </label>
               </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">ピースの和紙質感・立体感</div>
+                  <div class="settings-row-meta">未完成ピースに繊細な和紙繊維と立体陰影を加え、完成時に一枚絵へ溶け込ませます</div>
+                </div>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="paperTextureToggle" checked>
+                  <span>ON / OFF</span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">振動フィードバック（スマホ向け）</div>
+                  <div class="settings-row-meta">吸着・合体・回転・クリア時に微細な振動で手触りを伝えます（対応端末のみ）</div>
+                </div>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="hapticsToggle" checked>
+                  <span>ON / OFF</span>
+                </label>
+              </div>
+            </section>
+
+            <section class="settings-section">
+              <h3 class="settings-section-title">環境音（アンビエント・レイヤー）</h3>
+              <p class="settings-desc">BGMとは独立して雨音や囲炉裏の薪の音などを重ねて再生できます。</p>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">環境音の種類</div>
+                  <div class="settings-row-meta">Web Audio API で完全オフライン生成します</div>
+                </div>
+                <div class="settings-sound-control">
+                  <select id="settingsAmbientSelect" class="select-input" aria-label="環境音の種類を選択">
+                    <option value="off" selected>なし</option>
+                    <option value="rain">しとしと雨音</option>
+                    <option value="fire">囲炉裏の薪</option>
+                    <option value="night">夜の風と虫</option>
+                  </select>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <div class="settings-row-label">環境音の音量</div>
+                  <div class="settings-row-meta" id="settingsAmbientVolMeta">現在: 40%</div>
+                </div>
+                <div class="settings-sound-control">
+                  <input type="range" id="settingsAmbientVolume" class="volume-slider volume-slider-lg" min="0" max="100" value="40" aria-label="環境音音量">
+                </div>
+              </div>
             </section>
 
             <section class="settings-section">
@@ -660,7 +732,7 @@
               <div class="settings-row">
                 <div class="settings-row-info">
                   <div class="settings-row-label">実績のリセット</div>
-                  <div class="settings-row-meta" id="settingsAchievementsSummary">達成数: 0 / 8</div>
+                  <div class="settings-row-meta" id="settingsAchievementsSummary">達成数: 0 / 9</div>
                 </div>
                 <button type="button" id="resetAchievementsBtn" class="btn btn-danger btn-sm" disabled>実績をリセット</button>
               </div>

@@ -4,6 +4,7 @@
   // DOM要素の取得
   const appContainer = document.querySelector('.app-container');
   const controlPanel = document.getElementById('controlPanel');
+  const brandHomeBtn = document.getElementById('brandHomeBtn');
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mobileQuickStatus = document.getElementById('mobileQuickStatus');
   const canvasWrapper = document.getElementById('canvasWrapper');
@@ -31,6 +32,7 @@
   const edgeOnlyToggle = document.getElementById('edgeOnlyToggle');
   const outlineToggle = document.getElementById('outlineToggle');
   const rotationToggle = document.getElementById('rotationToggle');
+  const freeModeToggle = document.getElementById('freeModeToggle');
   const soundChip = document.getElementById('soundChip');
   const soundToggle = document.getElementById('soundToggle');
   const soundVolume = document.getElementById('soundVolume');
@@ -38,6 +40,9 @@
   const bgmToggle = document.getElementById('bgmToggle');
   const bgmTrackSelect = document.getElementById('bgmTrackSelect');
   const bgmVolume = document.getElementById('bgmVolume');
+  const ambientChip = document.getElementById('ambientChip');
+  const ambientSelect = document.getElementById('ambientSelect');
+  const ambientVolume = document.getElementById('ambientVolume');
 
   const progressText = document.getElementById('progressText');
   const timerText = document.getElementById('timerText');
@@ -109,6 +114,11 @@
   const bgThemeGrid = document.getElementById('bgThemeGrid');
   const goldSnapToggle = document.getElementById('goldSnapToggle');
   const goldSnapMeta = document.getElementById('goldSnapMeta');
+  const paperTextureToggle = document.getElementById('paperTextureToggle');
+  const hapticsToggle = document.getElementById('hapticsToggle');
+  const settingsAmbientSelect = document.getElementById('settingsAmbientSelect');
+  const settingsAmbientVolume = document.getElementById('settingsAmbientVolume');
+  const settingsAmbientVolMeta = document.getElementById('settingsAmbientVolMeta');
   const snapSoundSelect = document.getElementById('snapSoundSelect');
   const previewSnapSoundBtn = document.getElementById('previewSnapSoundBtn');
   const rotateSoundSelect = document.getElementById('rotateSoundSelect');
@@ -119,7 +129,10 @@
   const undoBtn = document.getElementById('undoBtn');
   const arrangeBtn = document.getElementById('arrangeBtn');
   const colorSortBtn = document.getElementById('colorSortBtn');
+  const boxSelectBtn = document.getElementById('boxSelectBtn');
   const trayToggleBtn = document.getElementById('trayToggleBtn');
+  const trayPinnedCount = document.getElementById('trayPinnedCount');
+  const sampleGalleryCount = document.getElementById('sampleGalleryCount');
   const hintBtn = document.getElementById('hintBtn');
   const previewToggleBtn = document.getElementById('previewToggleBtn');
   const rotateSelectedBtn = document.getElementById('rotateSelectedBtn');
@@ -188,7 +201,10 @@
   const splashSceneCreator = document.getElementById('splashSceneCreator');
   const splashSceneGemini = document.getElementById('splashSceneGemini');
   const titleOverlay = document.getElementById('titleOverlay');
+  const titlePromptText = document.getElementById('titlePromptText');
+  const titleResumeBtn = document.getElementById('titleResumeBtn');
   const zoomControls = document.getElementById('zoomControls');
+  const panLockBtn = document.getElementById('panLockBtn');
   const zoomOutBtn = document.getElementById('zoomOutBtn');
   const zoomResetBtn = document.getElementById('zoomResetBtn');
   const zoomInBtn = document.getElementById('zoomInBtn');
@@ -257,14 +273,37 @@
     edgeOnly: false,
     emphasizeOutline: false,
     rotationMode: true,
+    freeMode: false,
+    paperTexture: true,
+    hapticsEnabled: true,
     soundEnabled: true,
     soundVolume: 0.8,
     bgmEnabled: true,
     bgmTrackId: 'lofi',
     bgmVolume: 0.5,
+    ambientType: 'off',
+    ambientVolume: 0.4,
     isCleared: false,
     isPaused: false,
+    titlePausedTimer: false,
     focusMode: false,
+    boxSelectMode: false,
+    panLockMode: false,
+    pinnedPieceIds: new Set(),
+    multiSelectedIds: new Set(),
+    marquee: {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      currentX: 0,
+      currentY: 0
+    },
+    combo: {
+      count: 0,
+      lastSnapTime: 0,
+      popups: []
+    },
     previewPinned: false,
     previewPeek: false,
     previewExpanded: false,
@@ -345,6 +384,13 @@
     // Web Audio API
     audioCtx: null,
     sfxGain: null,
+    ambient: {
+      isPlaying: false,
+      type: 'off',
+      masterGain: null,
+      nodes: [],
+      timerId: null
+    },
     bgm: {
       isPlaying: false,
       schedulerId: null,
@@ -406,11 +452,62 @@
   function syncGuideUi() {
     const pct = Math.round(state.guideOpacity * 100);
     if (guideOpacity) guideOpacity.value = String(pct);
-    if (guideChip) guideChip.classList.toggle('is-muted', !state.showGuide);
+    if (guideChip) {
+      guideChip.classList.toggle('is-muted', !state.showGuide || state.freeMode);
+      guideChip.classList.toggle('is-disabled', state.freeMode);
+    }
+    if (guideToggle) guideToggle.disabled = state.freeMode;
+  }
+
+  // ハプティクス振動フィードバック（スマホ等対応端末向け）
+  function triggerHaptic(pattern) {
+    if (!state.hapticsEnabled) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(pattern);
+      } catch {
+        // 非対応・制限時は無視
+      }
+    }
+  }
+
+  // 日本音階（ヨナ抜き音階）によるコンボ上昇チャイム
+  const YONANUKI_SEMITONES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+
+  function playComboKotoChime(audioCtx, sfxOut, now, comboCount) {
+    if (comboCount < 2) return;
+    const idx = Math.min(YONANUKI_SEMITONES.length - 1, comboCount - 2);
+    const freq = 523.25 * Math.pow(2, YONANUKI_SEMITONES[idx] / 12);
+
+    const osc = audioCtx.createOscillator();
+    const overtone = audioCtx.createOscillator();
+    const overGain = audioCtx.createGain();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now + 0.015);
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now + 0.015);
+    overGain.gain.setValueAtTime(0.2, now + 0.015);
+    overGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+    gain.gain.setValueAtTime(0.001, now + 0.015);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.028);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+    osc.connect(gain);
+    overtone.connect(overGain);
+    overGain.connect(gain);
+    gain.connect(sfxOut);
+
+    osc.start(now + 0.015);
+    osc.stop(now + 0.36);
+    overtone.start(now + 0.015);
+    overtone.stop(now + 0.26);
   }
 
   // ピース配置（吸着・ロック）時の効果音を生成して再生
-  function playSnapSound(isLock, forcePreview = false) {
+  function playSnapSound(isLock, forcePreview = false, comboCount = 0) {
     if (!forcePreview && (!state.soundEnabled || state.soundVolume <= 0)) return;
     const audioCtx = ensureAudioContext();
     if (!audioCtx) return;
@@ -418,14 +515,20 @@
     const sfxOut = getSfxDestination(audioCtx);
     const now = audioCtx.currentTime;
     const soundType = state.profile.snapSound || 'classic';
+    const comboStep = comboCount >= 2 ? Math.min(YONANUKI_SEMITONES.length - 1, comboCount - 2) : 0;
+    const pitchMult = comboCount >= 2 ? Math.pow(2, Math.min(7, YONANUKI_SEMITONES[comboStep]) / 24) : 1;
+
+    if (!forcePreview && comboCount >= 2) {
+      playComboKotoChime(audioCtx, sfxOut, now, comboCount);
+    }
 
     if (soundType === 'wood') {
       // 木駒（コツン）：温かみのある木製クリック＋胴鳴り
       const body = audioCtx.createOscillator();
       const bodyGain = audioCtx.createGain();
       body.type = 'sine';
-      body.frequency.setValueAtTime(isLock ? 290 : 240, now);
-      body.frequency.exponentialRampToValueAtTime(isLock ? 155 : 130, now + 0.065);
+      body.frequency.setValueAtTime((isLock ? 290 : 240) * pitchMult, now);
+      body.frequency.exponentialRampToValueAtTime((isLock ? 155 : 130) * pitchMult, now + 0.065);
       bodyGain.gain.setValueAtTime(0.001, now);
       bodyGain.gain.linearRampToValueAtTime(0.24, now + 0.004);
       bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
@@ -437,8 +540,8 @@
       const tap = audioCtx.createOscillator();
       const tapGain = audioCtx.createGain();
       tap.type = 'triangle';
-      tap.frequency.setValueAtTime(isLock ? 1050 : 860, now);
-      tap.frequency.exponentialRampToValueAtTime(420, now + 0.024);
+      tap.frequency.setValueAtTime((isLock ? 1050 : 860) * pitchMult, now);
+      tap.frequency.exponentialRampToValueAtTime(420 * pitchMult, now + 0.024);
       tapGain.gain.setValueAtTime(0.001, now);
       tapGain.gain.linearRampToValueAtTime(0.14, now + 0.002);
       tapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
@@ -457,7 +560,7 @@
         const gain = audioCtx.createGain();
         const t = now + idx * 0.015;
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.setValueAtTime(f * pitchMult, t);
         gain.gain.setValueAtTime(0.001, t);
         gain.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.075, t + 0.006);
         gain.gain.exponentialRampToValueAtTime(0.001, t + (idx === 0 ? 0.28 : 0.2));
@@ -475,7 +578,7 @@
       const filter = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(isLock ? 587.33 : 440, now);
+      osc.frequency.setValueAtTime((isLock ? 587.33 : 440) * pitchMult, now);
       filter.type = 'lowpass';
       filter.Q.setValueAtTime(2.0, now);
       filter.frequency.setValueAtTime(3200, now);
@@ -496,8 +599,8 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(isLock ? 460 : 380, now);
-      osc.frequency.exponentialRampToValueAtTime(isLock ? 1020 : 760, now + 0.085);
+      osc.frequency.setValueAtTime((isLock ? 460 : 380) * pitchMult, now);
+      osc.frequency.exponentialRampToValueAtTime((isLock ? 1020 : 760) * pitchMult, now + 0.085);
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.19, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
@@ -513,8 +616,8 @@
     const gain = audioCtx.createGain();
 
     osc.type = 'triangle';
-    const startFreq = isLock ? 580 : 480;
-    const endFreq = isLock ? 920 : 680;
+    const startFreq = (isLock ? 580 : 480) * pitchMult;
+    const endFreq = (isLock ? 920 : 680) * pitchMult;
     osc.frequency.setValueAtTime(startFreq, now);
     osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.045);
 
@@ -1670,6 +1773,286 @@
   }
 
   // =========================================================================
+  // Web Audio API 環境音（アンビエント・レイヤー：雨音 / 囲炉裏 / 夜の風と虫）
+  // =========================================================================
+  function syncAmbientUi() {
+    const isOff = !state.ambientType || state.ambientType === 'off';
+    const pct = Math.round(state.ambientVolume * 100);
+    if (ambientSelect) ambientSelect.value = state.ambientType || 'off';
+    if (settingsAmbientSelect) settingsAmbientSelect.value = state.ambientType || 'off';
+    if (ambientVolume) ambientVolume.value = String(pct);
+    if (settingsAmbientVolume) settingsAmbientVolume.value = String(pct);
+    if (settingsAmbientVolMeta) settingsAmbientVolMeta.textContent = `現在: ${pct}%`;
+    if (ambientChip) ambientChip.classList.toggle('is-muted', isOff || state.ambientVolume === 0);
+  }
+
+  function updateAmbientGain(fadeSec = 0.25) {
+    if (!state.audioCtx || !state.ambient.masterGain) return;
+    const now = state.audioCtx.currentTime;
+    const target = state.ambientType !== 'off' ? Math.max(0.0001, state.ambientVolume * 0.45) : 0.0001;
+    state.ambient.masterGain.gain.cancelScheduledValues(now);
+    state.ambient.masterGain.gain.setTargetAtTime(target, now, Math.max(0.04, fadeSec / 3));
+  }
+
+  function stopAmbient(fadeSec = 0.25) {
+    if (state.ambient.timerId !== null) {
+      clearTimeout(state.ambient.timerId);
+      state.ambient.timerId = null;
+    }
+    const oldNodes = state.ambient.nodes;
+    const oldGain = state.ambient.masterGain;
+    state.ambient.isPlaying = false;
+    state.ambient.nodes = [];
+    state.ambient.masterGain = null;
+
+    if (oldGain && state.audioCtx) {
+      const now = state.audioCtx.currentTime;
+      try {
+        oldGain.gain.cancelScheduledValues(now);
+        oldGain.gain.setTargetAtTime(0.0001, now, Math.max(0.03, fadeSec / 3));
+      } catch {
+        // 無視
+      }
+      setTimeout(() => {
+        for (const n of oldNodes) {
+          try {
+            if (typeof n.stop === 'function') n.stop();
+          } catch {}
+          try {
+            n.disconnect();
+          } catch {}
+        }
+        try {
+          oldGain.disconnect();
+        } catch {}
+      }, Math.round(fadeSec * 1000) + 120);
+    }
+  }
+
+  function startAmbient() {
+    if (!state.ambientType || state.ambientType === 'off') {
+      stopAmbient(0.2);
+      return;
+    }
+    if (state.ambient.isPlaying && state.ambient.type === state.ambientType) {
+      updateAmbientGain(0.2);
+      return;
+    }
+    stopAmbient(0.18);
+
+    const audioCtx = ensureAudioContext();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, now);
+    masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, state.ambientVolume * 0.45), now + 0.55);
+    masterGain.connect(audioCtx.destination);
+
+    // 3秒のホワイトノイズバッファを作成（継ぎ目なくループ）
+    const bufLen = audioCtx.sampleRate * 3;
+    const noiseBuf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    for (let i = 0; i < bufLen; i++) {
+      const white = Math.random() * 2 - 1;
+      // ピンク寄りノイズで耳に優しい質感にする
+      b0 = 0.997 * b0 + white * 0.029;
+      b1 = 0.985 * b1 + white * 0.032;
+      b2 = 0.950 * b2 + white * 0.048;
+      ch[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.14) * 0.55));
+    }
+
+    const nodes = [];
+    const type = state.ambientType;
+
+    if (type === 'rain') {
+      // しとしと雨音：柔らかいベース雨音＋遠景の軒下雨
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      const hp = audioCtx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(320, now);
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2400, now);
+
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(0.14, now);
+      lfoGain.gain.setValueAtTime(380, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(lp.frequency);
+
+      const bedGain = audioCtx.createGain();
+      bedGain.gain.setValueAtTime(0.7, now);
+
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(bedGain);
+      bedGain.connect(masterGain);
+
+      src.start(now);
+      lfo.start(now);
+      nodes.push(src, hp, lp, lfo, lfoGain, bedGain);
+
+      // ランダムな軒下の雨粒
+      const scheduleDrop = () => {
+        if (!state.ambient.isPlaying || state.ambient.type !== 'rain') return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        const f = 900 + Math.random() * 1400;
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.45, t + 0.045);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.03 + Math.random() * 0.03, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + 0.075);
+        state.ambient.timerId = setTimeout(scheduleDrop, 260 + Math.random() * 1200);
+      };
+      state.ambient.timerId = setTimeout(scheduleDrop, 450);
+    } else if (type === 'fire') {
+      // 囲炉裏の薪：低い炎の唸り＋パチパチはぜる音
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(170, now);
+
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(0.32, now);
+      lfoGain.gain.setValueAtTime(45, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(lp.frequency);
+
+      const bedGain = audioCtx.createGain();
+      bedGain.gain.setValueAtTime(1.15, now);
+
+      src.connect(lp);
+      lp.connect(bedGain);
+      bedGain.connect(masterGain);
+      src.start(now);
+      lfo.start(now);
+      nodes.push(src, lp, lfo, lfoGain, bedGain);
+
+      const scheduleCrackle = () => {
+        if (!state.ambient.isPlaying || state.ambient.type !== 'fire') return;
+        const t = audioCtx.currentTime;
+        const crack = audioCtx.createBufferSource();
+        crack.buffer = noiseBuf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400 + Math.random() * 2600, t);
+        bp.Q.setValueAtTime(3.2, t);
+        const g = audioCtx.createGain();
+        const peak = 0.08 + Math.random() * 0.14;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.02 + Math.random() * 0.035);
+        crack.connect(bp);
+        bp.connect(g);
+        g.connect(masterGain);
+        crack.start(t, Math.random() * 2.2, 0.06);
+        state.ambient.timerId = setTimeout(scheduleCrackle, 140 + Math.random() * 780);
+      };
+      state.ambient.timerId = setTimeout(scheduleCrackle, 240);
+    } else if (type === 'night') {
+      // 夜の風と鈴虫
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(380, now);
+      bp.Q.setValueAtTime(1.4, now);
+
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(0.11, now);
+      lfoGain.gain.setValueAtTime(140, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(bp.frequency);
+
+      const bedGain = audioCtx.createGain();
+      bedGain.gain.setValueAtTime(0.55, now);
+
+      src.connect(bp);
+      bp.connect(bedGain);
+      bedGain.connect(masterGain);
+      src.start(now);
+      lfo.start(now);
+      nodes.push(src, bp, lfo, lfoGain, bedGain);
+
+      const scheduleCricket = () => {
+        if (!state.ambient.isPlaying || state.ambient.type !== 'night') return;
+        const t = audioCtx.currentTime;
+        const carrier = audioCtx.createOscillator();
+        const amOsc = audioCtx.createOscillator();
+        const amDepth = audioCtx.createGain();
+        const env = audioCtx.createGain();
+        const dur = 0.75 + Math.random() * 0.65;
+
+        carrier.type = 'sine';
+        carrier.frequency.setValueAtTime(4150 + Math.random() * 260, t);
+        amOsc.type = 'sine';
+        amOsc.frequency.setValueAtTime(22 + Math.random() * 5, t);
+        amDepth.gain.setValueAtTime(0.022, t);
+
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(0.032, t + 0.14);
+        env.gain.setValueAtTime(0.028, t + dur - 0.18);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        amOsc.connect(amDepth);
+        amDepth.connect(env.gain);
+        carrier.connect(env);
+        env.connect(masterGain);
+
+        carrier.start(t);
+        amOsc.start(t);
+        carrier.stop(t + dur + 0.04);
+        amOsc.stop(t + dur + 0.04);
+        state.ambient.timerId = setTimeout(scheduleCricket, 2200 + Math.random() * 3400);
+      };
+      state.ambient.timerId = setTimeout(scheduleCricket, 1100);
+    }
+
+    state.ambient.isPlaying = true;
+    state.ambient.type = type;
+    state.ambient.masterGain = masterGain;
+    state.ambient.nodes = nodes;
+  }
+
+  function switchAmbientType(type) {
+    const valid = ['off', 'rain', 'fire', 'night'].includes(type) ? type : 'off';
+    state.ambientType = valid;
+    syncAmbientUi();
+    saveUserPreferences();
+    if (valid === 'off') {
+      stopAmbient(0.25);
+    } else {
+      startAmbient();
+    }
+  }
+
+  // =========================================================================
   // 難易度解析・経験値・レベルアップ・アンロック・実績システム
   // =========================================================================
   const PROFILE_STORAGE_KEY = 'tsuginoma_profile_v1';
@@ -1680,12 +2063,17 @@
       bgmEnabled: Boolean(state.bgmEnabled),
       bgmTrackId: state.bgmTrackId,
       bgmVolume: state.bgmVolume,
+      ambientType: state.ambientType || 'off',
+      ambientVolume: state.ambientVolume,
       soundEnabled: Boolean(state.soundEnabled),
       soundVolume: state.soundVolume,
       showGuide: Boolean(state.showGuide),
       guideOpacity: state.guideOpacity,
       emphasizeOutline: Boolean(state.emphasizeOutline),
       rotationMode: Boolean(state.rotationMode),
+      freeMode: Boolean(state.freeMode),
+      paperTexture: Boolean(state.paperTexture),
+      hapticsEnabled: Boolean(state.hapticsEnabled),
       shapeType: state.shapeType,
       rows: clampInt(parseInt(rowsInput.value, 10) || state.rows || 4, MIN_GRID, MAX_GRID),
       cols: clampInt(parseInt(colsInput.value, 10) || state.cols || 4, MIN_GRID, MAX_GRID),
@@ -1740,6 +2128,24 @@
       if (typeof p.rotationMode === 'boolean') {
         state.rotationMode = p.rotationMode;
         if (rotationToggle) rotationToggle.checked = state.rotationMode;
+      }
+      if (typeof p.freeMode === 'boolean') {
+        state.freeMode = p.freeMode;
+        if (freeModeToggle) freeModeToggle.checked = state.freeMode;
+      }
+      if (typeof p.paperTexture === 'boolean') {
+        state.paperTexture = p.paperTexture;
+        if (paperTextureToggle) paperTextureToggle.checked = state.paperTexture;
+      }
+      if (typeof p.hapticsEnabled === 'boolean') {
+        state.hapticsEnabled = p.hapticsEnabled;
+        if (hapticsToggle) hapticsToggle.checked = state.hapticsEnabled;
+      }
+      if (typeof p.ambientType === 'string' && ['off', 'rain', 'fire', 'night'].includes(p.ambientType)) {
+        state.ambientType = p.ambientType;
+      }
+      if (Number.isFinite(p.ambientVolume)) {
+        state.ambientVolume = Math.max(0, Math.min(1, p.ambientVolume));
       }
       if (typeof p.shapeType === 'string' && PIECE_SHAPES.some((s) => s.id === p.shapeType)) {
         state.shapeType = p.shapeType;
@@ -1800,6 +2206,7 @@
     { id: 'no_guide', icon: '☾', title: '記憶の継ぎ師', desc: 'ガイドをOFFのままパズルをクリアする' },
     { id: 'no_assist', icon: '❖', title: '自力の極み', desc: 'ヒント・枠のみを使わずにクリアする' },
     { id: 'rotation_master', icon: '↻', title: '回転の達人', desc: '回転ありモードでクリアする' },
+    { id: 'free_mode_clear', icon: '無', title: '無枠の境地', desc: '枠なしハードモードでパズルをクリアする' },
     { id: 'grid_100', icon: '百', title: '百片の境地', desc: '100ピース以上のパズルをクリアする' },
     { id: 'speed_clear', icon: '⚡', title: '電光石火', desc: '16ピース以上を45秒以内でクリアする' },
     { id: 'pieces_500', icon: '✿', title: '五百の軌跡', desc: '累計500ピースを盤面へ配置する' },
@@ -2281,6 +2688,11 @@
         unlocked.push(`ピース形状「${s.name}」解放！`);
       }
     }
+    for (const art of SAMPLE_ARTWORKS) {
+      if (!art.requiresAllAchievements && art.unlockLevel && art.unlockLevel > prevLevel && art.unlockLevel <= newLevel) {
+        unlocked.push(`和風画廊「${art.name}」解放！`);
+      }
+    }
     return unlocked;
   }
 
@@ -2375,6 +2787,7 @@
     if (!state.sessionStats.usedGuide) toUnlock.push('no_guide');
     if (!state.sessionStats.usedHint && !state.sessionStats.usedEdgeOnly) toUnlock.push('no_assist');
     if (state.rotationMode) toUnlock.push('rotation_master');
+    if (state.freeMode) toUnlock.push('free_mode_clear');
     if (pieces >= 100) toUnlock.push('grid_100');
     if (pieces >= 16 && elapsedSec <= 45) toUnlock.push('speed_clear');
     if ((state.profile.totalPiecesPlaced || 0) >= 500) toUnlock.push('pieces_500');
@@ -2415,8 +2828,12 @@
     }
     loadUserPreferences();
     syncBgmUi();
+    syncAmbientUi();
     syncSoundUi();
     syncGuideUi();
+    if (freeModeToggle) freeModeToggle.checked = state.freeMode;
+    if (paperTextureToggle) paperTextureToggle.checked = state.paperTexture;
+    if (hapticsToggle) hapticsToggle.checked = state.hapticsEnabled;
     updateLevelUi();
     updateAchievementsUi();
   }
@@ -2442,11 +2859,25 @@
     updateMobileQuickStatus();
   }
 
+  function getJoinedPieceCount() {
+    if (state.isCleared) return state.pieces.length;
+    if (!state.freeMode) return state.pieces.filter((p) => p.locked).length;
+    const counts = new Map();
+    for (const p of state.pieces) {
+      counts.set(p.groupId, (counts.get(p.groupId) || 0) + 1);
+    }
+    let joined = 0;
+    for (const c of counts.values()) {
+      if (c >= 2) joined += c;
+    }
+    return joined;
+  }
+
   function updateMobileQuickStatus() {
     if (!mobileQuickStatus) return;
     if (state.image && state.pieces.length > 0) {
-      const lockedCount = state.pieces.filter((p) => p.locked).length;
-      const text = `${lockedCount}/${state.pieces.length} · ${formatTime(state.timer.elapsedSec)}`;
+      const doneCount = getJoinedPieceCount();
+      const text = `${doneCount}/${state.pieces.length} · ${formatTime(state.timer.elapsedSec)}`;
       mobileQuickStatus.textContent = text;
       if (focusMiniStatus) focusMiniStatus.textContent = text;
     } else {
@@ -2564,6 +2995,7 @@
     const shapeMeta = getShapeMeta(opts.shapeType || state.shapeType);
     const shapeMult = shapeMeta.expMult || 1.0;
     const rotMult = state.rotationMode ? 1.35 : 1.0;
+    const freeMult = state.freeMode ? 1.4 : 1.0;
     const masterMult = isAllAchievementsUnlocked() ? 1.2 : 1.0;
 
     // 縛りボーナス（クリア時のみ適用）
@@ -2577,7 +3009,12 @@
 
     // 分割数（ピース数）をべき乗で重み付けし、ピース数が多いほど明確に高難度・高EXPになる設計
     const pieceWeight = Math.pow(pieces, 1.25);
-    const index = pieceWeight * comp.multiplier * shapeMult * (state.rotationMode ? 1.25 : 1.0);
+    const index =
+      pieceWeight *
+      comp.multiplier *
+      shapeMult *
+      (state.rotationMode ? 1.25 : 1.0) *
+      (state.freeMode ? 1.3 : 1.0);
 
     let rank = '入門';
     let stars = 1;
@@ -2606,6 +3043,7 @@
           comp.multiplier *
           shapeMult *
           rotMult *
+          freeMult *
           masterMult *
           noGuideMult *
           noHintMult *
@@ -2618,6 +3056,7 @@
     const bonuses = [];
     if (shapeMult > 1) bonuses.push(`${shapeMeta.name} ×${shapeMult.toFixed(2)}`);
     if (rotMult > 1) bonuses.push(`回転あり ×${rotMult.toFixed(2)}`);
+    if (freeMult > 1) bonuses.push(`枠なしハード ×${freeMult.toFixed(2)}`);
     if (noGuideMult > 1) bonuses.push('ガイドOFF ×1.20');
     if (noHintMult > 1) bonuses.push('ノーヒント ×1.10');
     if (noEdgeMult > 1) bonuses.push('枠のみ未使用 ×1.10');
@@ -2634,6 +3073,7 @@
       shapeMeta,
       shapeMult,
       rotMult,
+      freeMult,
       masterMult,
       noGuideMult,
       noHintMult,
@@ -2655,8 +3095,9 @@
     difficultyText.textContent = `${diff.rank} ${diff.starText}`;
     const shapeLabel = diff.shapeMult > 1 ? ` × ${diff.shapeMeta.name}${diff.shapeMult.toFixed(2)}倍` : '';
     const rotLabel = state.rotationMode ? ' × 回転1.35倍' : '';
+    const freeLabel = state.freeMode ? ' × 枠なし1.40倍' : '';
     const masterLabel = diff.masterMult > 1 ? ' × 金継ぎの加護1.2倍' : '';
-    difficultyBadge.title = `難易度: ${diff.rank} ${diff.starText}（${diff.pieces}ピース × 画像複雑度 ${diff.complexity.multiplier.toFixed(2)}倍${shapeLabel}${rotLabel}${masterLabel} → 基本報酬 +${diff.exp} EXP / ガイドOFF・ノーヒント等で追加ボーナス）`;
+    difficultyBadge.title = `難易度: ${diff.rank} ${diff.starText}（${diff.pieces}ピース × 画像複雑度 ${diff.complexity.multiplier.toFixed(2)}倍${shapeLabel}${rotLabel}${freeLabel}${masterLabel} → 基本報酬 +${diff.exp} EXP / ガイドOFF・ノーヒント等で追加ボーナス）`;
   }
 
   function awardPuzzleClearExp(rows, cols, dailyInfo = null) {
@@ -2811,8 +3252,8 @@
 
   function updateProgress() {
     const total = state.pieces.length;
-    const lockedCount = state.pieces.filter((p) => p.locked).length;
-    progressText.textContent = `${lockedCount} / ${total}`;
+    const doneCount = getJoinedPieceCount();
+    progressText.textContent = state.freeMode && !state.isCleared ? `結合 ${doneCount} / ${total}` : `${doneCount} / ${total}`;
     updateMobileQuickStatus();
   }
 
@@ -3212,8 +3653,60 @@
     targetCtx.closePath();
   }
 
+  // 和紙質感テクスチャ（オフスクリーンCanvasで初回のみ生成）
+  let washiTextureCanvas = null;
+
+  function getWashiTextureCanvas() {
+    if (washiTextureCanvas) return washiTextureCanvas;
+    const size = 128;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const wCtx = c.getContext('2d');
+
+    // 微細な和紙の粒状感
+    const imgData = wCtx.createImageData(size, size);
+    const d = imgData.data;
+    let seed = 918273;
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < d.length; i += 4) {
+      const v = nextRand() > 0.5 ? 248 : 30;
+      d[i] = v;
+      d[i + 1] = v === 248 ? 242 : 26;
+      d[i + 2] = v === 248 ? 228 : 20;
+      d[i + 3] = Math.floor(nextRand() * 24);
+    }
+    wCtx.putImageData(imgData, 0, 0);
+
+    // 繊細な和紙繊維ストローク
+    wCtx.lineCap = 'round';
+    for (let i = 0; i < 42; i++) {
+      const x1 = nextRand() * size;
+      const y1 = nextRand() * size;
+      const angle = nextRand() * Math.PI * 2;
+      const len = 8 + nextRand() * 18;
+      wCtx.strokeStyle = i % 3 === 0 ? 'rgba(255, 248, 232, 0.16)' : 'rgba(20, 16, 12, 0.08)';
+      wCtx.lineWidth = 0.7 + nextRand() * 0.7;
+      wCtx.beginPath();
+      wCtx.moveTo(x1, y1);
+      wCtx.quadraticCurveTo(
+        x1 + Math.cos(angle + 0.4) * (len * 0.5),
+        y1 + Math.sin(angle + 0.4) * (len * 0.5),
+        x1 + Math.cos(angle) * len,
+        y1 + Math.sin(angle) * len
+      );
+      wCtx.stroke();
+    }
+
+    washiTextureCanvas = c;
+    return c;
+  }
+
   /**
-   * 各ピースのオフスクリーンCanvas（画像切り抜き＋枠線）をレンダリング
+   * 各ピースのオフスクリーンCanvas（画像切り抜き＋和紙質感＋立体ベベル＋枠線）をレンダリング
    */
   function renderPieceOffscreen(piece) {
     const w = state.pieceWidth;
@@ -3245,10 +3738,42 @@
     const drawY = pad - piece.row * h;
     pCtx.drawImage(state.image, drawX, drawY, state.board.width, state.board.height);
 
-    // 立体感を出すための内側のわずかなハイライト・陰影
-    pCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-    pCtx.lineWidth = 2;
-    pCtx.stroke();
+    // 和紙の繊細な繊維質感＋立体ベベル（左上ハイライト＆右下シャドウ）
+    if (state.paperTexture) {
+      const pattern = pCtx.createPattern(getWashiTextureCanvas(), 'repeat');
+      if (pattern) {
+        pCtx.save();
+        pCtx.globalAlpha = 0.22;
+        pCtx.fillStyle = pattern;
+        pCtx.fillRect(0, 0, offW, offH);
+        pCtx.restore();
+      }
+
+      // 左上からの光沢ベベル
+      pCtx.save();
+      pCtx.translate(1.2, 1.2);
+      buildPiecePath(pCtx, pad, pad, w, h, piece.edges, state.tabDepth, piece);
+      pCtx.strokeStyle = 'rgba(255, 250, 236, 0.36)';
+      pCtx.lineWidth = 2.2;
+      pCtx.lineJoin = 'round';
+      pCtx.stroke();
+      pCtx.restore();
+
+      // 右下への立体シャドウエッジ
+      pCtx.save();
+      pCtx.translate(-1.2, -1.2);
+      buildPiecePath(pCtx, pad, pad, w, h, piece.edges, state.tabDepth, piece);
+      pCtx.strokeStyle = 'rgba(10, 12, 18, 0.44)';
+      pCtx.lineWidth = 2.2;
+      pCtx.lineJoin = 'round';
+      pCtx.stroke();
+      pCtx.restore();
+    } else {
+      // 通常時の控えめな内側ハイライト
+      pCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      pCtx.lineWidth = 2;
+      pCtx.stroke();
+    }
     pCtx.restore();
 
     // 2. 外周の輪郭線
@@ -3259,6 +3784,15 @@
     pCtx.lineJoin = 'round';
     pCtx.stroke();
     pCtx.restore();
+  }
+
+  function rerenderAllPiecesOffscreen() {
+    if (!state.image || state.pieces.length === 0) return;
+    for (const p of state.pieces) {
+      renderPieceOffscreen(p);
+    }
+    if (state.trayOpen) renderPieceTray();
+    requestRender();
   }
 
   // =========================================================================
@@ -3282,7 +3816,7 @@
     if (b.width <= 0 || b.height <= 0) return;
 
     const payload = {
-      version: 2,
+      version: 3,
       imageId: state.currentImageId,
       rows: state.rows,
       cols: state.cols,
@@ -3290,6 +3824,8 @@
       shapeSeed: state.shapeSeed,
       elapsedSec: state.timer.elapsedSec,
       rotationMode: state.rotationMode,
+      freeMode: state.freeMode,
+      pinnedPieceIds: Array.from(state.pinnedPieceIds),
       sessionStats: state.sessionStats,
       placementHistory: state.placementHistory,
       hEdges: state.hEdges,
@@ -3348,10 +3884,19 @@
     if (matched) {
       const lockedCount = session.pieces.filter((p) => p.locked).length;
       const totalCount = session.pieces.length;
+      const label = session.freeMode
+        ? `前回の続きから再開（${session.rows}×${session.cols}・枠なし）`
+        : `前回の続きから再開（${session.rows}×${session.cols}・${lockedCount}/${totalCount}）`;
       resumeSessionBtn.classList.remove('hidden');
-      resumeSessionBtn.textContent = `前回の続きから再開（${session.rows}×${session.cols}・${lockedCount}/${totalCount}）`;
+      resumeSessionBtn.textContent = label;
+      if (titleResumeBtn) {
+        const showOnTitle = !state.image;
+        titleResumeBtn.classList.toggle('hidden', !showOnTitle);
+        titleResumeBtn.textContent = label;
+      }
     } else {
       resumeSessionBtn.classList.add('hidden');
+      if (titleResumeBtn) titleResumeBtn.classList.add('hidden');
     }
   }
 
@@ -3370,6 +3915,10 @@
 
     state.rotationMode = Boolean(session.rotationMode);
     rotationToggle.checked = state.rotationMode;
+
+    state.freeMode = Boolean(session.freeMode);
+    if (freeModeToggle) freeModeToggle.checked = state.freeMode;
+    syncGuideUi();
 
     const restoredShape = PIECE_SHAPES.some((s) => s.id === session.shapeType) ? session.shapeType : 'jigsaw';
     state.shapeType = restoredShape;
@@ -3504,13 +4053,27 @@
       ? savedSession.shapeSeed
       : Math.floor(Math.random() * 0x7fffffff) + 1;
 
+    if (state.freeMode) {
+      state.showGuide = false;
+      if (guideToggle) guideToggle.checked = false;
+    }
+    syncGuideUi();
+
     state.isCleared = false;
     state.snapFlashes = [];
     state.snapParticles = [];
+    state.combo = { count: 0, lastSnapTime: 0, popups: [] };
     state.activeHint = null;
     state.clearAnimation = null;
     state.hoverPiece = null;
     state.selectedGroupId = null;
+    state.multiSelectedIds = new Set();
+    state.marquee.active = false;
+    state.pinnedPieceIds = new Set(
+      savedSession && Array.isArray(savedSession.pinnedPieceIds) ? savedSession.pinnedPieceIds : []
+    );
+    setBoxSelectMode(false);
+    setPanLockMode(false);
     state.lastClearSummary = null;
     state.undoStack = [];
     state.countedLockedIds = new Set();
@@ -3525,7 +4088,7 @@
           usedHint: Boolean(savedSession.sessionStats.usedHint)
         }
       : {
-          usedGuide: state.showGuide,
+          usedGuide: !state.freeMode && state.showGuide,
           usedEdgeOnly: state.edgeOnly,
           usedHint: false
         };
@@ -3965,6 +4528,37 @@
     if (previewToggleBtn) previewToggleBtn.classList.toggle('is-active', state.previewPinned);
   }
 
+  function setBoxSelectMode(enabled) {
+    state.boxSelectMode = Boolean(enabled);
+    if (state.boxSelectMode && state.panLockMode) {
+      state.panLockMode = false;
+      if (panLockBtn) {
+        panLockBtn.classList.remove('is-active');
+        panLockBtn.setAttribute('aria-pressed', 'false');
+      }
+    }
+    if (!state.boxSelectMode) {
+      state.marquee.active = false;
+    }
+    if (boxSelectBtn) {
+      boxSelectBtn.classList.toggle('is-active', state.boxSelectMode);
+    }
+    canvas.style.cursor = state.boxSelectMode ? 'crosshair' : state.panLockMode ? 'grab' : 'default';
+  }
+
+  function setPanLockMode(enabled) {
+    state.panLockMode = Boolean(enabled);
+    if (state.panLockMode && state.boxSelectMode) {
+      state.boxSelectMode = false;
+      if (boxSelectBtn) boxSelectBtn.classList.remove('is-active');
+    }
+    if (panLockBtn) {
+      panLockBtn.classList.toggle('is-active', state.panLockMode);
+      panLockBtn.setAttribute('aria-pressed', String(state.panLockMode));
+    }
+    canvas.style.cursor = state.panLockMode ? 'grab' : state.boxSelectMode ? 'crosshair' : 'default';
+  }
+
   function setTrayOpen(open) {
     state.trayOpen = Boolean(open && state.image && !state.isCleared);
     if (pieceTray) pieceTray.classList.toggle('hidden', !state.trayOpen);
@@ -3976,11 +4570,22 @@
     if (!pieceTrayList || !state.trayOpen) return;
     pieceTrayList.innerHTML = '';
 
-    let items = state.pieces.filter((p) => !p.locked);
+    const unlockedItems = state.pieces.filter((p) => !p.locked);
+    // ロック済みになったIDは仮置き集合から整理
+    for (const pid of Array.from(state.pinnedPieceIds)) {
+      if (!unlockedItems.some((p) => p.id === pid)) {
+        state.pinnedPieceIds.delete(pid);
+      }
+    }
+    if (trayPinnedCount) trayPinnedCount.textContent = String(state.pinnedPieceIds.size);
+
+    let items = unlockedItems;
     if (state.trayFilter === 'edge') {
       items = items.filter((p) => p.isEdge);
     } else if (state.trayFilter === 'color') {
       items = [...items].sort((a, b) => compareColorMeta(a.colorMeta, b.colorMeta));
+    } else if (state.trayFilter === 'pinned') {
+      items = items.filter((p) => state.pinnedPieceIds.has(p.id));
     }
 
     if (trayCountText) trayCountText.textContent = `(${items.length})`;
@@ -3988,12 +4593,18 @@
     if (items.length === 0) {
       const empty = document.createElement('span');
       empty.className = 'piece-tray-empty';
-      empty.textContent = '表示できる未配置ピースはありません';
+      empty.textContent =
+        state.trayFilter === 'pinned'
+          ? '仮置きしたピースはありません（各ピースの☆で仕分けできます）'
+          : '表示できる未配置ピースはありません';
       pieceTrayList.appendChild(empty);
       return;
     }
 
     for (const piece of items) {
+      const wrap = document.createElement('div');
+      wrap.className = 'tray-piece-wrap';
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tray-piece-btn';
@@ -4026,7 +4637,27 @@
       }
 
       btn.addEventListener('click', () => focusPieceFromTray(piece));
-      pieceTrayList.appendChild(btn);
+
+      const isPinned = state.pinnedPieceIds.has(piece.id);
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = `tray-pin-btn${isPinned ? ' is-pinned' : ''}`;
+      pinBtn.textContent = isPinned ? '★' : '☆';
+      pinBtn.title = isPinned ? '仮置きから外す' : '仮置き（一時仕分け）に追加';
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.pinnedPieceIds.has(piece.id)) {
+          state.pinnedPieceIds.delete(piece.id);
+        } else {
+          state.pinnedPieceIds.add(piece.id);
+        }
+        scheduleSaveSession();
+        renderPieceTray();
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(pinBtn);
+      pieceTrayList.appendChild(wrap);
     }
   }
 
@@ -4083,13 +4714,40 @@
   }
 
   /**
-   * 1ピース・ヒント：未配置ピース1つと正解位置を金色に光らせる
+   * 1ピース・ヒント：通常時は未配置ピース1つと正解位置を、枠なし時は隣り合う未結合ペア2つを金色に光らせる
    */
   function triggerHint() {
     if (!state.image || state.isCleared || state.isPaused || state.pieces.length === 0) return;
 
     const candidates = state.pieces.filter((p) => !p.locked && isPieceVisible(p));
     if (candidates.length === 0) return;
+
+    if (state.freeMode) {
+      const pairs = [];
+      for (const p of candidates) {
+        for (const nb of getPieceNeighbors(p)) {
+          if (nb && !nb.locked && nb.groupId !== p.groupId && isPieceVisible(nb)) {
+            pairs.push([p, nb]);
+          }
+        }
+      }
+      if (pairs.length === 0) return;
+      const [p1, p2] = pairs[Math.floor(Math.random() * pairs.length)];
+      state.sessionStats.usedHint = true;
+      state.selectedGroupId = p1.groupId;
+      bringGroupToFront(getGroupPieces(p2.groupId));
+      bringGroupToFront(getGroupPieces(p1.groupId));
+      state.activeHint = {
+        piece: p1,
+        partner: p2,
+        startTime: performance.now(),
+        duration: 3000
+      };
+      playSnapSound(false);
+      scheduleSaveSession();
+      requestRender();
+      return;
+    }
 
     // すでにロック済みのピースに隣接するピースがあれば優先して選ぶ
     const adjacentToLocked = candidates.filter((p) =>
@@ -4103,6 +4761,7 @@
     bringGroupToFront(getGroupPieces(chosen.groupId));
     state.activeHint = {
       piece: chosen,
+      partner: null,
       startTime: performance.now(),
       duration: 2800
     };
@@ -4144,6 +4803,7 @@
     bringGroupToFront(groupPieces);
     clampGroupToCanvas(groupPieces);
     playRotateSound();
+    triggerHaptic(8);
     handleSnapAfterDrop(groupPieces);
     if (state.trayOpen) renderPieceTray();
     scheduleSaveSession();
@@ -4481,10 +5141,9 @@
     }
 
     const isMiddleClick = event.pointerType === 'mouse' && event.button === 1;
-    const targetPiece = !state.isCleared && !isMiddleClick ? findTopPieceAt(pos.x, pos.y) : null;
 
-    if (!targetPiece) {
-      // ピース以外の背景ドラッグ（または中ボタン）でパズル領域をパン移動
+    // 視点移動専用モードON（または中クリック）のときは常に背景パン移動
+    if (isMiddleClick || state.panLockMode) {
       state.view.panning = true;
       state.view.panPointerId = event.pointerId;
       state.view.panLastX = screen.x;
@@ -4494,14 +5153,62 @@
       return;
     }
 
-    const groupPieces = getGroupPieces(targetPiece.groupId);
+    // 範囲選択モードON、またはShift+左ドラッグで複数ピース矩形選択
+    if (!state.isCleared && (state.boxSelectMode || event.shiftKey)) {
+      const hitSelected = findTopPieceAt(pos.x, pos.y);
+      // 範囲選択モードONでも、既に複数選択済みのピースを掴んだ場合はそのまままとめて移動する
+      if (!(hitSelected && state.multiSelectedIds.has(hitSelected.id) && !event.shiftKey)) {
+        state.marquee.active = true;
+        state.marquee.pointerId = event.pointerId;
+        state.marquee.startX = pos.x;
+        state.marquee.startY = pos.y;
+        state.marquee.currentX = pos.x;
+        state.marquee.currentY = pos.y;
+        canvas.setPointerCapture(event.pointerId);
+        canvas.style.cursor = 'crosshair';
+        requestRender();
+        return;
+      }
+    }
+
+    const targetPiece = !state.isCleared ? findTopPieceAt(pos.x, pos.y) : null;
+
+    if (!targetPiece) {
+      // 背景クリックで複数選択を解除しつつパン移動
+      if (state.multiSelectedIds.size > 0) {
+        state.multiSelectedIds.clear();
+        requestRender();
+      }
+      state.view.panning = true;
+      state.view.panPointerId = event.pointerId;
+      state.view.panLastX = screen.x;
+      state.view.panLastY = screen.y;
+      canvas.setPointerCapture(event.pointerId);
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
+
+    let dragPieces;
+    let isMultiMove = false;
+    if (state.multiSelectedIds.size > 0 && state.multiSelectedIds.has(targetPiece.id)) {
+      dragPieces = state.pieces.filter((p) => !p.locked && state.multiSelectedIds.has(p.id));
+      const distinctGroups = new Set(dragPieces.map((p) => p.groupId));
+      isMultiMove = distinctGroups.size > 1;
+    } else {
+      if (state.multiSelectedIds.size > 0) {
+        state.multiSelectedIds.clear();
+      }
+      dragPieces = getGroupPieces(targetPiece.groupId);
+    }
+
     const dragSnapshot = captureUndoSnapshot();
     state.selectedGroupId = targetPiece.groupId;
-    bringGroupToFront(groupPieces);
+    bringGroupToFront(dragPieces);
 
     state.drag.active = true;
+    state.drag.isMultiMove = isMultiMove;
     state.drag.pointerId = event.pointerId;
-    state.drag.groupPieces = groupPieces;
+    state.drag.groupPieces = dragPieces;
     state.drag.startScreenX = screen.x;
     state.drag.startScreenY = screen.y;
     state.drag.moved = false;
@@ -4539,6 +5246,15 @@
       return;
     }
 
+    // 範囲選択矩形ドラッグ中
+    if (state.marquee.active && event.pointerId === state.marquee.pointerId) {
+      const pos = screenToWorld(screen.x, screen.y);
+      state.marquee.currentX = pos.x;
+      state.marquee.currentY = pos.y;
+      requestRender();
+      return;
+    }
+
     // 背景パン移動中
     if (state.view.panning && event.pointerId === state.view.panPointerId) {
       state.view.offsetX += screen.x - state.view.panLastX;
@@ -4554,7 +5270,14 @@
 
     if (!state.drag.active) {
       // ホバー時のカーソル変更＆Rキー回転用にホバー対象を記録
-      if (!state.isCleared && state.pieces.length > 0) {
+      if (state.panLockMode) {
+        state.hoverPiece = null;
+        canvas.style.cursor = 'grab';
+      } else if (state.boxSelectMode) {
+        const hoverPiece = !state.isCleared ? findTopPieceAt(pos.x, pos.y) : null;
+        state.hoverPiece = hoverPiece;
+        canvas.style.cursor = hoverPiece && state.multiSelectedIds.has(hoverPiece.id) ? 'grab' : 'crosshair';
+      } else if (!state.isCleared && state.pieces.length > 0) {
         const hoverPiece = findTopPieceAt(pos.x, pos.y);
         state.hoverPiece = hoverPiece;
         canvas.style.cursor = hoverPiece ? 'grab' : state.view.scale !== 1 ? 'move' : 'default';
@@ -4595,23 +5318,69 @@
       canvas.releasePointerCapture(event.pointerId);
     }
 
+    if (state.marquee.active && event.pointerId === state.marquee.pointerId) {
+      const minX = Math.min(state.marquee.startX, state.marquee.currentX);
+      const maxX = Math.max(state.marquee.startX, state.marquee.currentX);
+      const minY = Math.min(state.marquee.startY, state.marquee.currentY);
+      const maxY = Math.max(state.marquee.startY, state.marquee.currentY);
+      state.marquee.active = false;
+      state.marquee.pointerId = null;
+
+      state.multiSelectedIds.clear();
+      if (maxX - minX > 6 || maxY - minY > 6) {
+        const hitGroupIds = new Set();
+        for (const p of state.pieces) {
+          if (p.locked || !isPieceVisible(p)) continue;
+          const cx = p.x + state.pieceWidth / 2;
+          const cy = p.y + state.pieceHeight / 2;
+          if (cx >= minX && cx <= maxX && cy >= minY && cy <= maxY) {
+            hitGroupIds.add(p.groupId);
+          }
+        }
+        for (const p of state.pieces) {
+          if (!p.locked && hitGroupIds.has(p.groupId)) {
+            state.multiSelectedIds.add(p.id);
+          }
+        }
+        if (state.multiSelectedIds.size > 0) {
+          showAppToast(`${state.multiSelectedIds.size}ピースを選択中（ドラッグでまとめて移動・背景タップで解除）`);
+        }
+      }
+      canvas.style.cursor = state.boxSelectMode ? 'crosshair' : 'default';
+      requestRender();
+      return;
+    }
+
     if (state.view.panning && event.pointerId === state.view.panPointerId) {
       state.view.panning = false;
       state.view.panPointerId = null;
-      canvas.style.cursor = state.view.scale !== 1 ? 'move' : 'default';
+      canvas.style.cursor = state.panLockMode ? 'grab' : state.view.scale !== 1 ? 'move' : 'default';
       return;
     }
 
     if (!state.drag.active || event.pointerId !== state.drag.pointerId) return;
 
     const droppedGroup = state.drag.groupPieces;
+    const isMultiMove = Boolean(state.drag.isMultiMove);
     const wasTap = !state.drag.moved;
     const startSnapshot = state.drag.startSnapshot;
     state.drag.active = false;
+    state.drag.isMultiMove = false;
     state.drag.pointerId = null;
     state.drag.groupPieces = [];
     state.drag.startSnapshot = null;
-    canvas.style.cursor = 'default';
+    canvas.style.cursor = state.boxSelectMode ? 'crosshair' : 'default';
+
+    // 複数グループの一括移動（退避）
+    if (isMultiMove) {
+      if (!wasTap && startSnapshot) {
+        pushUndoSnapshot(startSnapshot);
+        clampAllGroupsToCanvas();
+        scheduleSaveSession();
+      }
+      requestRender();
+      return;
+    }
 
     // 回転モード時は移動なしの短タップ／クリックでも90°回転
     if (state.rotationMode && wasTap && event.type === 'pointerup') {
@@ -4629,22 +5398,52 @@
   }
 
   // =========================================================================
-  // スナップ（盤面吸着 & 隣接ピース合体）・クリア判定
+  // スナップ（盤面吸着 & 隣接ピース合体）・コンボ演出・クリア判定
   // =========================================================================
-  function triggerSnapFlash(pieces) {
+  function registerSnapCombo(pieces) {
     const now = performance.now();
-    const useGoldSnap = isAllAchievementsUnlocked() && state.profile.goldSnapEffect !== false;
+    if (now - state.combo.lastSnapTime <= 4500) {
+      state.combo.count += 1;
+    } else {
+      state.combo.count = 1;
+    }
+    state.combo.lastSnapTime = now;
+
+    if (state.combo.count >= 2 && pieces && pieces.length > 0) {
+      let sx = 0;
+      let sy = 0;
+      for (const p of pieces) {
+        sx += p.x + state.pieceWidth / 2;
+        sy += p.y + state.pieceHeight / 2;
+      }
+      state.combo.popups.push({
+        x: sx / pieces.length,
+        y: sy / pieces.length - state.pieceHeight * 0.35,
+        count: state.combo.count,
+        startTime: now,
+        duration: 1150
+      });
+    }
+    return state.combo.count;
+  }
+
+  function triggerSnapFlash(pieces, comboCount = 0) {
+    const now = performance.now();
+    const isMasterGold = isAllAchievementsUnlocked() && state.profile.goldSnapEffect !== false;
+    const isComboGold = comboCount >= 2;
+    const useGoldSnap = isMasterGold || isComboGold;
     for (const p of pieces) {
       state.snapFlashes.push({
         piece: p,
         startTime: now,
-        duration: useGoldSnap ? 420 : 280,
+        duration: useGoldSnap ? 420 + Math.min(220, comboCount * 30) : 280,
         gold: useGoldSnap
       });
       if (useGoldSnap) {
         const cx = p.x + state.pieceWidth / 2;
         const cy = p.y + state.pieceHeight / 2;
-        const count = pieces.length > 4 ? 4 : 12;
+        const baseCount = pieces.length > 4 ? 4 : isMasterGold ? 12 : 6;
+        const count = Math.min(18, baseCount + (comboCount >= 2 ? Math.min(6, comboCount) : 0));
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
           const speed = 28 + Math.random() * 68;
@@ -4671,6 +5470,8 @@
       p.y = p.targetY;
       p.rotation = 0;
       p.locked = true;
+      state.pinnedPieceIds.delete(p.id);
+      state.multiSelectedIds.delete(p.id);
     }
     if (newlyLockedIds.length > 0) {
       state.placementHistory.push({
@@ -4693,8 +5494,10 @@
       state.selectedGroupId = null;
     }
     moveLockedPiecesToBack();
-    triggerSnapFlash(groupPieces);
-    playSnapSound(true);
+    const comboCount = registerSnapCombo(groupPieces);
+    triggerSnapFlash(groupPieces, comboCount);
+    playSnapSound(true, false, comboCount);
+    triggerHaptic(14);
     updateProgress();
     if (state.trayOpen) renderPieceTray();
     checkClear();
@@ -4705,9 +5508,9 @@
 
     const snapThreshold = Math.max(MIN_SNAP_PX, Math.min(state.pieceWidth, state.pieceHeight) * SNAP_RATIO);
 
-    // 1. 盤面上の正解位置への吸着チェック（向きが0°のときのみ吸着）
+    // 1. 盤面上の正解位置への吸着チェック（枠なしモード時は無効・向きが0°のときのみ吸着）
     const leader = groupPieces[0];
-    if ((leader.rotation || 0) === 0) {
+    if (!state.freeMode && (leader.rotation || 0) === 0) {
       const distToBoard = Math.hypot(leader.x - leader.targetX, leader.y - leader.targetY);
       if (distToBoard <= snapThreshold) {
         lockGroupToBoard(groupPieces);
@@ -4754,7 +5557,7 @@
               p.y += shiftY;
             }
 
-            if (neighbor.locked) {
+            if (neighbor.locked && !state.freeMode) {
               // 既にロック済みのピースに吸着した場合はそのまま盤面確定
               becameLocked = true;
               mergedAny = true;
@@ -4782,12 +5585,18 @@
     }
 
     if (mergedAny && !becameLocked) {
-      // 全ピースが1つのグループに完成し向きも正しければ自動的に盤面中央へ吸着してクリア
-      if (currentGroup.length === state.pieces.length && (currentGroup[0].rotation || 0) === 0) {
+      // 全ピースが1つのグループに完成したら盤面中央へ自動吸着してクリア（枠なしモード時は回転角を問わず完成）
+      if (
+        currentGroup.length === state.pieces.length &&
+        (state.freeMode || (currentGroup[0].rotation || 0) === 0)
+      ) {
         lockGroupToBoard(currentGroup);
       } else {
-        triggerSnapFlash(currentGroup);
-        playSnapSound(false);
+        const comboCount = registerSnapCombo(currentGroup);
+        triggerSnapFlash(currentGroup, comboCount);
+        playSnapSound(false, false, comboCount);
+        triggerHaptic([12, 22, 16]);
+        if (state.freeMode) updateProgress();
       }
     }
   }
@@ -4864,6 +5673,7 @@
 
     startClearKintsugiAnimation();
     playClearFanfare();
+    triggerHaptic([20, 45, 25, 45, 60]);
 
     // 金継ぎフラッシュと金箔演出を鑑賞できるようわずかに待ってからモーダルを表示
     setTimeout(() => {
@@ -5043,24 +5853,26 @@
 
     const b = state.board;
 
-    // 1. 盤面ベース領域の描画
-    ctx.save();
-    ctx.fillStyle = 'rgba(17, 19, 24, 0.74)';
-    ctx.fillRect(b.x, b.y, b.width, b.height);
-
-    // ガイド画像（透過完成図）の描画
-    if (state.showGuide || (state.timelapse && state.timelapse.active)) {
+    // 1. 盤面ベース領域の描画（枠なしハードモードの未クリア時は枠を出さない）
+    if (!state.freeMode || state.isCleared || (state.timelapse && state.timelapse.active)) {
       ctx.save();
-      ctx.globalAlpha = state.timelapse && state.timelapse.active ? 0.14 : state.guideOpacity;
-      ctx.drawImage(state.image, b.x, b.y, b.width, b.height);
+      ctx.fillStyle = 'rgba(17, 19, 24, 0.74)';
+      ctx.fillRect(b.x, b.y, b.width, b.height);
+
+      // ガイド画像（透過完成図）の描画
+      if ((!state.freeMode && state.showGuide) || (state.timelapse && state.timelapse.active)) {
+        ctx.save();
+        ctx.globalAlpha = state.timelapse && state.timelapse.active ? 0.14 : state.guideOpacity;
+        ctx.drawImage(state.image, b.x, b.y, b.width, b.height);
+        ctx.restore();
+      }
+
+      // 盤面の外枠線
+      ctx.strokeStyle = state.isCleared ? 'rgba(107, 191, 138, 0.85)' : 'rgba(226, 190, 114, 0.36)';
+      ctx.lineWidth = state.isCleared ? 2.5 : 1.5;
+      ctx.strokeRect(b.x, b.y, b.width, b.height);
       ctx.restore();
     }
-
-    // 盤面の外枠線
-    ctx.strokeStyle = state.isCleared ? 'rgba(107, 191, 138, 0.85)' : 'rgba(226, 190, 114, 0.36)';
-    ctx.lineWidth = state.isCleared ? 2.5 : 1.5;
-    ctx.strokeRect(b.x, b.y, b.width, b.height);
-    ctx.restore();
 
     const currentTime = now || performance.now();
 
@@ -5181,6 +5993,24 @@
         ctx.restore();
       }
 
+      // 複数範囲選択中ピースの金色ハイライト
+      if (!piece.locked && !state.isCleared && state.multiSelectedIds.has(piece.id)) {
+        ctx.save();
+        if (rotRad !== 0) {
+          ctx.translate(cx, cy);
+          ctx.rotate(rotRad);
+          ctx.translate(-cx, -cy);
+        }
+        buildPiecePath(ctx, piece.x, piece.y, state.pieceWidth, state.pieceHeight, piece.edges, state.tabDepth, piece);
+        ctx.fillStyle = 'rgba(243, 210, 133, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // 枠強調ON時の高コントラスト輪郭線（暗い画像・明るい画像・透過画像のいずれでも見やすい二重線）
       if (state.emphasizeOutline && !state.isCleared) {
         ctx.save();
@@ -5205,6 +6035,37 @@
         }
         ctx.restore();
       }
+    }
+
+    // 2.5 完成時に継ぎ目・和紙ベベルをスッと溶け込ませて一枚絵を美しく表示
+    if (state.isCleared && (!state.timelapse || !state.timelapse.active)) {
+      let blend = 1;
+      if (state.clearAnimation) {
+        const elapsed = currentTime - state.clearAnimation.startTime;
+        blend = Math.max(0, Math.min(1, (elapsed - 180) / 950));
+      }
+      if (blend > 0) {
+        ctx.save();
+        ctx.globalAlpha = blend;
+        ctx.drawImage(state.image, b.x, b.y, b.width, b.height);
+        ctx.restore();
+      }
+    }
+
+    // 2.6 範囲選択ドラッグ中の金色矩形描画
+    if (state.marquee.active) {
+      const rx = Math.min(state.marquee.startX, state.marquee.currentX);
+      const ry = Math.min(state.marquee.startY, state.marquee.currentY);
+      const rw = Math.abs(state.marquee.currentX - state.marquee.startX);
+      const rh = Math.abs(state.marquee.currentY - state.marquee.startY);
+      ctx.save();
+      ctx.fillStyle = 'rgba(226, 190, 114, 0.14)';
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = 'rgba(243, 210, 133, 0.9)';
+      ctx.lineWidth = 1.6 / Math.max(0.5, state.view.scale);
+      ctx.setLineDash([6 / Math.max(0.5, state.view.scale), 4 / Math.max(0.5, state.view.scale)]);
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.restore();
     }
 
     // 3. スナップ時のフラッシュ演出描画
@@ -5283,7 +6144,12 @@
     if (state.activeHint) {
       const elapsed = currentTime - state.activeHint.startTime;
       const p = state.activeHint.piece;
-      if (elapsed >= state.activeHint.duration || p.locked) {
+      const partner = state.activeHint.partner;
+      if (
+        elapsed >= state.activeHint.duration ||
+        p.locked ||
+        (partner && (partner.locked || partner.groupId === p.groupId))
+      ) {
         state.activeHint = null;
       } else {
         const pulse = 0.55 + 0.45 * Math.sin(elapsed * 0.012);
@@ -5292,17 +6158,38 @@
           : 1;
         const alpha = pulse * fade;
 
-        // 盤面上の正解位置を金色に発光
-        ctx.save();
-        buildPiecePath(ctx, p.targetX, p.targetY, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth, p);
-        ctx.fillStyle = `rgba(243, 210, 133, ${(alpha * 0.28).toFixed(3)})`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255, 243, 196, ${(alpha * 0.95).toFixed(3)})`;
-        ctx.lineWidth = 3;
-        ctx.shadowColor = 'rgba(243, 210, 133, 0.9)';
-        ctx.shadowBlur = 14;
-        ctx.stroke();
-        ctx.restore();
+        if (partner) {
+          // 枠なしモード：結合できる隣接パートナーピースを金色に発光
+          const p2cx = partner.x + state.pieceWidth / 2;
+          const p2cy = partner.y + state.pieceHeight / 2;
+          ctx.save();
+          if (partner.rotation) {
+            ctx.translate(p2cx, p2cy);
+            ctx.rotate((partner.rotation * Math.PI) / 180);
+            ctx.translate(-p2cx, -p2cy);
+          }
+          buildPiecePath(ctx, partner.x, partner.y, state.pieceWidth, state.pieceHeight, partner.edges, state.tabDepth, partner);
+          ctx.fillStyle = `rgba(243, 210, 133, ${(alpha * 0.24).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 243, 196, ${(alpha * 0.95).toFixed(3)})`;
+          ctx.lineWidth = 3.2;
+          ctx.shadowColor = 'rgba(243, 210, 133, 0.95)';
+          ctx.shadowBlur = 16;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          // 通常モード：盤面上の正解位置を金色に発光
+          ctx.save();
+          buildPiecePath(ctx, p.targetX, p.targetY, state.pieceWidth, state.pieceHeight, p.edges, state.tabDepth, p);
+          ctx.fillStyle = `rgba(243, 210, 133, ${(alpha * 0.28).toFixed(3)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 243, 196, ${(alpha * 0.95).toFixed(3)})`;
+          ctx.lineWidth = 3;
+          ctx.shadowColor = 'rgba(243, 210, 133, 0.9)';
+          ctx.shadowBlur = 14;
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // 対象ピースを金色に発光
         const pcx = p.x + state.pieceWidth / 2;
@@ -5321,17 +6208,50 @@
         ctx.stroke();
         ctx.restore();
 
-        // ピースと正解位置を結ぶ淡い金色の点線
+        // ピースと案内先を結ぶ淡い金色の点線
+        const destX = partner ? partner.x + state.pieceWidth / 2 : p.targetX + state.pieceWidth / 2;
+        const destY = partner ? partner.y + state.pieceHeight / 2 : p.targetY + state.pieceHeight / 2;
         ctx.save();
         ctx.setLineDash([6, 6]);
         ctx.strokeStyle = `rgba(243, 210, 133, ${(alpha * 0.65).toFixed(3)})`;
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(pcx, pcy);
-        ctx.lineTo(p.targetX + state.pieceWidth / 2, p.targetY + state.pieceHeight / 2);
+        ctx.lineTo(destX, destY);
         ctx.stroke();
         ctx.restore();
 
+        requestRender();
+      }
+    }
+
+    // 4.5 連続吸着コンボの和モダンテキストポップアップ描画
+    if (state.combo.popups.length > 0) {
+      const alivePopups = [];
+      for (const pop of state.combo.popups) {
+        const elapsed = currentTime - pop.startTime;
+        if (elapsed < pop.duration) {
+          alivePopups.push(pop);
+          const t = elapsed / pop.duration;
+          const easeOut = 1 - Math.pow(1 - t, 3);
+          const alpha = t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8;
+          const py = pop.y - easeOut * 34;
+
+          ctx.save();
+          ctx.font = '700 18px "Yu Mincho", "Hiragino Mincho ProN", serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = `rgba(17, 19, 24, ${(alpha * 0.8).toFixed(3)})`;
+          ctx.fillText(`${pop.count}連鎖 ✦`, pop.x + 1.5, py + 1.5);
+          ctx.fillStyle = `rgba(254, 240, 178, ${alpha.toFixed(3)})`;
+          ctx.shadowColor = 'rgba(226, 190, 114, 0.9)';
+          ctx.shadowBlur = 10;
+          ctx.fillText(`${pop.count}連鎖 ✦`, pop.x, py);
+          ctx.restore();
+        }
+      }
+      state.combo.popups = alivePopups;
+      if (state.combo.popups.length > 0) {
         requestRender();
       }
     }
@@ -5750,6 +6670,29 @@
     renderGallery();
   }
 
+  async function renameSavedImage(id, rawName) {
+    const entry = state.savedImages.find((item) => item.id === id);
+    if (!entry) return false;
+    const nextName = String(rawName || '').trim();
+    if (!nextName) {
+      showAppToast('タイトルを入力してください', 'error');
+      return false;
+    }
+    if (nextName === entry.name) {
+      renderGallery();
+      return true;
+    }
+    entry.name = nextName;
+    await dbPutImage(entry);
+    if (state.lastClearSummary && state.currentImageId === id) {
+      state.lastClearSummary.imageName = nextName;
+    }
+    renderDailyChallengeCard();
+    renderGallery();
+    showAppToast(`タイトルを「${nextName}」に変更しました`, 'success');
+    return true;
+  }
+
   async function deleteSavedImage(id) {
     const entry = state.savedImages.find((item) => item.id === id);
     if (!entry) return;
@@ -5850,18 +6793,82 @@
       head.className = 'gallery-item-head';
 
       const nameWrap = document.createElement('div');
-      const nameSpan = document.createElement('span');
-      nameSpan.className = 'gallery-item-name';
-      nameSpan.textContent = entry.name;
-      nameSpan.title = entry.name;
-      nameWrap.appendChild(nameSpan);
+      nameWrap.className = 'gallery-name-wrap';
 
-      if (isActive) {
-        const tag = document.createElement('span');
-        tag.className = 'gallery-active-tag';
-        tag.textContent = '選択中';
-        nameWrap.appendChild(tag);
-      }
+      const renderNameView = () => {
+        nameWrap.innerHTML = '';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'gallery-item-name';
+        nameSpan.textContent = entry.name;
+        nameSpan.title = `${entry.name}（ダブルクリックでタイトル変更）`;
+        nameSpan.addEventListener('dblclick', startInlineRename);
+        nameWrap.appendChild(nameSpan);
+
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.className = 'gallery-rename-btn';
+        renameBtn.textContent = '✎';
+        renameBtn.title = 'タイトルを変更';
+        renameBtn.setAttribute('aria-label', `${entry.name} のタイトルを変更`);
+        renameBtn.addEventListener('click', startInlineRename);
+        nameWrap.appendChild(renameBtn);
+
+        if (isActive) {
+          const tag = document.createElement('span');
+          tag.className = 'gallery-active-tag';
+          tag.textContent = '選択中';
+          nameWrap.appendChild(tag);
+        }
+      };
+
+      const startInlineRename = () => {
+        nameWrap.innerHTML = '';
+        const form = document.createElement('form');
+        form.className = 'gallery-rename-form';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'gallery-rename-input';
+        input.value = entry.name || '';
+        input.maxLength = 60;
+        input.setAttribute('aria-label', '新しい画像タイトル');
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'submit';
+        saveBtn.className = 'btn btn-primary btn-sm';
+        saveBtn.textContent = '保存';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn btn-secondary btn-sm';
+        cancelBtn.textContent = '取消';
+        cancelBtn.addEventListener('click', renderNameView);
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            renderNameView();
+          }
+        });
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const ok = await renameSavedImage(entry.id, input.value);
+          if (!ok) {
+            input.focus();
+          }
+        });
+
+        form.appendChild(input);
+        form.appendChild(saveBtn);
+        form.appendChild(cancelBtn);
+        nameWrap.appendChild(form);
+        input.focus();
+        input.select();
+      };
+
+      renderNameView();
 
       const actions = document.createElement('div');
       actions.className = 'gallery-item-actions';
@@ -6215,6 +7222,7 @@
     }
     updateSavedCountUi();
     updateResumeButtonUi();
+    initSampleGallery();
   }
 
   // =========================================================================
@@ -6502,6 +7510,419 @@
       }
     },
     {
+      id: 'sample_karesansui',
+      name: '紅葉の枯山水',
+      unlockLevel: 2,
+      unlockClears: 2,
+      draw(sCtx, w, h) {
+        // 白砂の下地グラデーション
+        const sand = sCtx.createLinearGradient(0, 0, 0, h);
+        sand.addColorStop(0, '#cfc8b8');
+        sand.addColorStop(0.55, '#dcd5c7');
+        sand.addColorStop(1, '#c3bbab');
+        sCtx.fillStyle = sand;
+        sCtx.fillRect(0, 0, w, h);
+
+        // 枯山水の砂紋（平行波紋）
+        sCtx.strokeStyle = 'rgba(138, 128, 112, 0.36)';
+        sCtx.lineWidth = 3;
+        for (let y = 26; y < h; y += 22) {
+          sCtx.beginPath();
+          for (let x = 0; x <= w; x += 24) {
+            const wy = y + Math.sin(x * 0.014 + y * 0.03) * 7;
+            if (x === 0) sCtx.moveTo(x, wy);
+            else sCtx.lineTo(x, wy);
+          }
+          sCtx.stroke();
+        }
+
+        // 庭石周りの同心円砂紋
+        const stones = [
+          { x: w * 0.34, y: h * 0.56, rx: 92, ry: 56 },
+          { x: w * 0.68, y: h * 0.44, rx: 74, ry: 46 },
+          { x: w * 0.52, y: h * 0.68, rx: 52, ry: 32 }
+        ];
+        for (const st of stones) {
+          for (let ring = 1; ring <= 4; ring++) {
+            sCtx.strokeStyle = `rgba(122, 113, 98, ${0.38 - ring * 0.06})`;
+            sCtx.lineWidth = 2.6;
+            sCtx.beginPath();
+            sCtx.ellipse(st.x, st.y, st.rx + ring * 20, st.ry + ring * 14, 0, 0, Math.PI * 2);
+            sCtx.stroke();
+          }
+        }
+
+        // 苔と庭石
+        for (const st of stones) {
+          sCtx.fillStyle = 'rgba(62, 92, 54, 0.86)';
+          sCtx.beginPath();
+          sCtx.ellipse(st.x, st.y + 8, st.rx * 1.12, st.ry * 0.96, 0, 0, Math.PI * 2);
+          sCtx.fill();
+
+          const rockGrad = sCtx.createRadialGradient(st.x - st.rx * 0.25, st.y - st.ry * 0.25, 8, st.x, st.y, st.rx);
+          rockGrad.addColorStop(0, '#5a6066');
+          rockGrad.addColorStop(0.6, '#393e44');
+          rockGrad.addColorStop(1, '#23272c');
+          sCtx.fillStyle = rockGrad;
+          sCtx.beginPath();
+          sCtx.ellipse(st.x, st.y - 6, st.rx * 0.88, st.ry * 0.78, -0.1, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+
+        // 上部から伸びる楓の枝
+        sCtx.strokeStyle = '#33241c';
+        sCtx.lineWidth = 12;
+        sCtx.lineCap = 'round';
+        sCtx.beginPath();
+        sCtx.moveTo(0, h * 0.14);
+        sCtx.quadraticCurveTo(w * 0.26, h * 0.24, w * 0.56, h * 0.1);
+        sCtx.stroke();
+        sCtx.lineWidth = 7;
+        sCtx.beginPath();
+        sCtx.moveTo(w * 0.22, h * 0.19);
+        sCtx.quadraticCurveTo(w * 0.34, h * 0.32, w * 0.45, h * 0.26);
+        sCtx.stroke();
+
+        // 紅葉の葉（枝先＋白砂に舞い散る紅葉）
+        const drawMaple = (mx, my, sc, rot, col) => {
+          sCtx.save();
+          sCtx.translate(mx, my);
+          sCtx.rotate(rot);
+          sCtx.fillStyle = col;
+          for (let k = -2; k <= 2; k++) {
+            sCtx.save();
+            sCtx.rotate(k * 0.52);
+            sCtx.beginPath();
+            sCtx.moveTo(0, 0);
+            sCtx.quadraticCurveTo(-5 * sc, -12 * sc, 0, -24 * sc * (1 - Math.abs(k) * 0.16));
+            sCtx.quadraticCurveTo(5 * sc, -12 * sc, 0, 0);
+            sCtx.fill();
+            sCtx.restore();
+          }
+          sCtx.restore();
+        };
+        const mapleCols = ['#b91c1c', '#dc2626', '#ea580c', '#d97706', '#991b1b'];
+        for (let i = 0; i < 68; i++) {
+          const isTop = i < 42;
+          const mx = isTop ? ((i * 73) % (w * 0.72)) : ((i * 119 + 60) % w);
+          const my = isTop ? (20 + (i * 37) % (h * 0.3)) : (h * 0.34 + (i * 61) % (h * 0.6));
+          drawMaple(mx, my, isTop ? 1.15 : 0.72, (i * 0.8) % (Math.PI * 2), mapleCols[i % mapleCols.length]);
+        }
+      }
+    },
+    {
+      id: 'sample_shrine',
+      name: '雪化粧の朱社',
+      unlockLevel: 4,
+      unlockClears: 4,
+      draw(sCtx, w, h) {
+        // 冬の藍空
+        const sky = sCtx.createLinearGradient(0, 0, 0, h * 0.75);
+        sky.addColorStop(0, '#0f172a');
+        sky.addColorStop(0.55, '#1e3252');
+        sky.addColorStop(1, '#475f7d');
+        sCtx.fillStyle = sky;
+        sCtx.fillRect(0, 0, w, h);
+
+        // 遠景の雪杉林
+        sCtx.fillStyle = '#18293d';
+        for (let i = 0; i < 14; i++) {
+          const tx = i * (w / 12) - 20;
+          const th = 220 + (i % 3) * 60;
+          sCtx.beginPath();
+          sCtx.moveTo(tx, h * 0.7);
+          sCtx.lineTo(tx + 46, h * 0.7 - th);
+          sCtx.lineTo(tx + 92, h * 0.7);
+          sCtx.closePath();
+          sCtx.fill();
+        }
+
+        // 雪の斜面と石段
+        const snow = sCtx.createLinearGradient(0, h * 0.62, 0, h);
+        snow.addColorStop(0, '#dbe6f2');
+        snow.addColorStop(1, '#a9bdd4');
+        sCtx.fillStyle = snow;
+        sCtx.fillRect(0, h * 0.64, w, h * 0.36);
+
+        // 中央の参道石段
+        for (let step = 0; step < 7; step++) {
+          const sy = h * 0.66 + step * 34;
+          const sw = 240 + step * 44;
+          sCtx.fillStyle = step % 2 === 0 ? '#64748b' : '#526175';
+          sCtx.fillRect(w / 2 - sw / 2, sy, sw, 26);
+          sCtx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+          sCtx.fillRect(w / 2 - sw / 2, sy, sw, 6);
+        }
+
+        // 朱塗りの大鳥居
+        const cx = w / 2;
+        const baseY = h * 0.67;
+        sCtx.fillStyle = '#b91c1c';
+        sCtx.fillRect(cx - 170, baseY - 310, 34, 310);
+        sCtx.fillRect(cx + 136, baseY - 310, 34, 310);
+        // 貫（ぬき）
+        sCtx.fillRect(cx - 215, baseY - 245, 430, 26);
+        // 笠木
+        sCtx.beginPath();
+        sCtx.moveTo(cx - 260, baseY - 318);
+        sCtx.quadraticCurveTo(cx, baseY - 294, cx + 260, baseY - 318);
+        sCtx.lineTo(cx + 245, baseY - 285);
+        sCtx.quadraticCurveTo(cx, baseY - 268, cx - 245, baseY - 285);
+        sCtx.closePath();
+        sCtx.fill();
+        // 額束
+        sCtx.fillStyle = '#18181b';
+        sCtx.fillRect(cx - 22, baseY - 290, 44, 66);
+        sCtx.strokeStyle = '#e2be72';
+        sCtx.lineWidth = 3;
+        sCtx.strokeRect(cx - 20, baseY - 288, 40, 62);
+
+        // 鳥居に積もった雪
+        sCtx.fillStyle = '#f8fafc';
+        sCtx.beginPath();
+        sCtx.moveTo(cx - 256, baseY - 318);
+        sCtx.quadraticCurveTo(cx, baseY - 296, cx + 256, baseY - 318);
+        sCtx.lineTo(cx + 250, baseY - 306);
+        sCtx.quadraticCurveTo(cx, baseY - 284, cx - 250, baseY - 306);
+        sCtx.closePath();
+        sCtx.fill();
+        sCtx.fillRect(cx - 210, baseY - 250, 420, 8);
+
+        // 左右の灯籠と暖かい灯り
+        for (const side of [-1, 1]) {
+          const lx = cx + side * 275;
+          const ly = h * 0.72;
+          const glow = sCtx.createRadialGradient(lx, ly - 44, 6, lx, ly - 44, 115);
+          glow.addColorStop(0, 'rgba(255, 232, 165, 0.92)');
+          glow.addColorStop(0.45, 'rgba(245, 190, 96, 0.25)');
+          glow.addColorStop(1, 'rgba(245, 190, 96, 0)');
+          sCtx.fillStyle = glow;
+          sCtx.fillRect(0, 0, w, h);
+
+          sCtx.fillStyle = '#334155';
+          sCtx.fillRect(lx - 14, ly - 10, 28, 74);
+          sCtx.fillRect(lx - 24, ly - 64, 48, 54);
+          sCtx.fillStyle = '#fef3c7';
+          sCtx.fillRect(lx - 12, ly - 54, 24, 32);
+          sCtx.fillStyle = '#f8fafc';
+          sCtx.beginPath();
+          sCtx.moveTo(lx - 38, ly - 64);
+          sCtx.quadraticCurveTo(lx, ly - 94, lx + 38, ly - 64);
+          sCtx.closePath();
+          sCtx.fill();
+        }
+
+        // 舞い降る粉雪
+        for (let i = 0; i < 140; i++) {
+          const sx = (i * 83 + 17) % w;
+          const sy = (i * 61 + 29) % h;
+          const sr = 1.6 + (i % 4) * 1.1;
+          sCtx.fillStyle = `rgba(255, 255, 255, ${0.42 + (i % 4) * 0.14})`;
+          sCtx.beginPath();
+          sCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+      }
+    },
+    {
+      id: 'sample_fireworks',
+      name: '夏夜の打ち上げ花火',
+      unlockLevel: 5,
+      unlockDailyClears: 1,
+      draw(sCtx, w, h) {
+        // 夏の夜空
+        const sky = sCtx.createLinearGradient(0, 0, 0, h * 0.74);
+        sky.addColorStop(0, '#070b1a');
+        sky.addColorStop(0.6, '#101935');
+        sky.addColorStop(1, '#1d2444');
+        sCtx.fillStyle = sky;
+        sCtx.fillRect(0, 0, w, h);
+
+        // 大輪の花火描画ヘルパー
+        const drawBurst = (fx, fy, radius, rays, innerCol, outerCol) => {
+          const glow = sCtx.createRadialGradient(fx, fy, 4, fx, fy, radius * 1.2);
+          glow.addColorStop(0, innerCol);
+          glow.addColorStop(0.45, outerCol.replace('1)', '0.28)'));
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          sCtx.fillStyle = glow;
+          sCtx.beginPath();
+          sCtx.arc(fx, fy, radius * 1.2, 0, Math.PI * 2);
+          sCtx.fill();
+
+          for (let i = 0; i < rays; i++) {
+            const ang = (Math.PI * 2 * i) / rays;
+            const len = radius * (0.72 + (i % 3) * 0.14);
+            const ex = fx + Math.cos(ang) * len;
+            const ey = fy + Math.sin(ang) * len + 10;
+            const grad = sCtx.createLinearGradient(fx, fy, ex, ey);
+            grad.addColorStop(0, innerCol);
+            grad.addColorStop(1, outerCol);
+            sCtx.strokeStyle = grad;
+            sCtx.lineWidth = i % 2 === 0 ? 3 : 1.8;
+            sCtx.beginPath();
+            sCtx.moveTo(fx, fy);
+            sCtx.quadraticCurveTo(
+              fx + Math.cos(ang) * len * 0.55,
+              fy + Math.sin(ang) * len * 0.55 - 4,
+              ex,
+              ey
+            );
+            sCtx.stroke();
+
+            sCtx.fillStyle = '#fffbe6';
+            sCtx.beginPath();
+            sCtx.arc(ex, ey, 2.5, 0, Math.PI * 2);
+            sCtx.fill();
+          }
+        };
+
+        drawBurst(w * 0.3, h * 0.3, 145, 36, 'rgba(255, 245, 196, 1)', 'rgba(245, 180, 66, 1)');
+        drawBurst(w * 0.68, h * 0.25, 168, 42, 'rgba(255, 228, 236, 1)', 'rgba(244, 63, 94, 1)');
+        drawBurst(w * 0.52, h * 0.44, 108, 28, 'rgba(209, 250, 229, 1)', 'rgba(52, 211, 153, 1)');
+        drawBurst(w * 0.84, h * 0.42, 86, 24, 'rgba(224, 242, 254, 1)', 'rgba(96, 165, 250, 1)');
+
+        // 川面と映り込み
+        const river = sCtx.createLinearGradient(0, h * 0.72, 0, h);
+        river.addColorStop(0, '#0d152a');
+        river.addColorStop(1, '#060a14');
+        sCtx.fillStyle = river;
+        sCtx.fillRect(0, h * 0.72, w, h * 0.28);
+
+        const reflections = [
+          [w * 0.3, 'rgba(245, 190, 82, 0.34)'],
+          [w * 0.68, 'rgba(244, 88, 120, 0.34)'],
+          [w * 0.52, 'rgba(72, 216, 162, 0.26)']
+        ];
+        for (const [rx, col] of reflections) {
+          sCtx.fillStyle = col;
+          for (let k = 0; k < 14; k++) {
+            const rw = 110 - k * 5;
+            sCtx.fillRect(rx - rw / 2 + Math.sin(k * 1.3) * 14, h * 0.75 + k * 11, rw, 3.5);
+          }
+        }
+
+        // 屋形船シルエットと赤い提灯
+        const bx = w * 0.48;
+        const by = h * 0.82;
+        sCtx.fillStyle = '#090d16';
+        sCtx.beginPath();
+        sCtx.moveTo(bx - 125, by);
+        sCtx.lineTo(bx + 125, by);
+        sCtx.lineTo(bx + 98, by + 26);
+        sCtx.lineTo(bx - 98, by + 26);
+        sCtx.closePath();
+        sCtx.fill();
+        sCtx.fillRect(bx - 82, by - 34, 164, 34);
+        for (let i = -3; i <= 3; i++) {
+          const lx = bx + i * 24;
+          sCtx.fillStyle = '#f87171';
+          sCtx.beginPath();
+          sCtx.ellipse(lx, by - 16, 5.5, 8, 0, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.fillStyle = '#fef08a';
+          sCtx.beginPath();
+          sCtx.arc(lx, by - 16, 2.2, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+      }
+    },
+    {
+      id: 'sample_chidori',
+      name: '蒼海の波千鳥',
+      unlockLevel: 6,
+      unlockClears: 7,
+      draw(sCtx, w, h) {
+        // 群青〜藍の空と満月
+        const sky = sCtx.createLinearGradient(0, 0, 0, h * 0.65);
+        sky.addColorStop(0, '#0a1931');
+        sky.addColorStop(0.58, '#16355c');
+        sky.addColorStop(1, '#2a5885');
+        sCtx.fillStyle = sky;
+        sCtx.fillRect(0, 0, w, h);
+
+        // 金色の満月と雲帯
+        const mx = w * 0.72;
+        const my = h * 0.26;
+        const moonGlow = sCtx.createRadialGradient(mx, my, 16, mx, my, 175);
+        moonGlow.addColorStop(0, 'rgba(255, 240, 186, 0.95)');
+        moonGlow.addColorStop(0.42, 'rgba(226, 190, 114, 0.3)');
+        moonGlow.addColorStop(1, 'rgba(226, 190, 114, 0)');
+        sCtx.fillStyle = moonGlow;
+        sCtx.fillRect(0, 0, w, h);
+        sCtx.fillStyle = '#fef3c7';
+        sCtx.beginPath();
+        sCtx.arc(mx, my, 66, 0, Math.PI * 2);
+        sCtx.fill();
+
+        // 青海波の重なり（和柄モダン）
+        const wavePalette = ['#1d4e78', '#153b5e', '#102e4b', '#0b223a', '#071729'];
+        for (let row = 0; row < 5; row++) {
+          const cy = h * 0.56 + row * 68;
+          const r = 64;
+          const step = r * 1.85;
+          const offset = (row % 2) * (step / 2);
+          for (let cx = -step + offset; cx <= w + step; cx += step) {
+            sCtx.fillStyle = wavePalette[row];
+            sCtx.beginPath();
+            sCtx.arc(cx, cy, r, Math.PI, 0);
+            sCtx.lineTo(cx + r, h);
+            sCtx.lineTo(cx - r, h);
+            sCtx.closePath();
+            sCtx.fill();
+
+            for (let ring = 0; ring < 3; ring++) {
+              sCtx.strokeStyle =
+                ring === 0
+                  ? 'rgba(243, 210, 133, 0.72)'
+                  : `rgba(219, 234, 254, ${0.42 - ring * 0.1})`;
+              sCtx.lineWidth = ring === 0 ? 3 : 2;
+              sCtx.beginPath();
+              sCtx.arc(cx, cy, r - ring * 14, Math.PI, 0);
+              sCtx.stroke();
+            }
+          }
+        }
+
+        // 波しぶき
+        for (let i = 0; i < 65; i++) {
+          const sx = (i * 97 + 23) % w;
+          const sy = h * 0.48 + (i * 43) % (h * 0.42);
+          sCtx.fillStyle = `rgba(240, 249, 255, ${0.35 + (i % 4) * 0.15})`;
+          sCtx.beginPath();
+          sCtx.arc(sx, sy, 2 + (i % 3) * 1.4, 0, Math.PI * 2);
+          sCtx.fill();
+        }
+
+        // 波間を舞う千鳥の群れ
+        const drawChidori = (x, y, sc, col) => {
+          sCtx.save();
+          sCtx.translate(x, y);
+          sCtx.scale(sc, sc);
+          sCtx.fillStyle = col;
+          sCtx.beginPath();
+          sCtx.moveTo(-26, 6);
+          sCtx.quadraticCurveTo(-12, -16, 0, -4);
+          sCtx.quadraticCurveTo(10, -18, 28, -2);
+          sCtx.quadraticCurveTo(12, 0, 4, 8);
+          sCtx.quadraticCurveTo(-6, 12, -26, 6);
+          sCtx.closePath();
+          sCtx.fill();
+          sCtx.restore();
+        };
+        const birds = [
+          [w * 0.22, h * 0.34, 1.25, '#fef3c7'],
+          [w * 0.34, h * 0.28, 1.0, '#f8fafc'],
+          [w * 0.45, h * 0.38, 1.15, '#fde68a'],
+          [w * 0.16, h * 0.44, 0.85, '#e2e8f0'],
+          [w * 0.56, h * 0.32, 0.92, '#fef3c7'],
+          [w * 0.38, h * 0.48, 0.78, '#f8fafc']
+        ];
+        for (const [bx, by, sc, col] of birds) {
+          drawChidori(bx, by, sc, col);
+        }
+      }
+    },
+    {
       id: 'sample_hyakka',
       name: '金箔の百花繚乱',
       requiresAllAchievements: true,
@@ -6614,6 +8035,36 @@
     }
   ];
 
+  function isSampleArtworkUnlocked(art) {
+    if (!art) return false;
+    if (art.requiresAllAchievements) return isAllAchievementsUnlocked();
+    if (!art.unlockLevel && !art.unlockClears && !art.unlockDailyClears) return true;
+    if (art.unlockLevel && state.profile.level >= art.unlockLevel) return true;
+    if (art.unlockClears && (state.profile.totalClears || 0) >= art.unlockClears) return true;
+    if (art.unlockDailyClears && ((state.profile.stats && state.profile.stats.dailyClears) || 0) >= art.unlockDailyClears) {
+      return true;
+    }
+    return false;
+  }
+
+  function getSampleUnlockLabel(art) {
+    if (art.requiresAllAchievements) return '全実績達成';
+    const conds = [];
+    if (art.unlockLevel) conds.push(`Lv.${art.unlockLevel}`);
+    if (art.unlockClears) conds.push(`累計${art.unlockClears}勝`);
+    if (art.unlockDailyClears) conds.push(`お題${art.unlockDailyClears}回`);
+    return conds.join(' / ');
+  }
+
+  function isSampleArtworkCleared(art) {
+    const sampleName = `${art.name}（サンプル）`;
+    return state.savedImages.some(
+      (entry) =>
+        (entry.sampleId === art.id || entry.name === sampleName) &&
+        getEntryTotalClears(entry) > 0
+    );
+  }
+
   function generateSampleArtworkDataUrl(artwork, width = 960, height = 720) {
     const c = document.createElement('canvas');
     c.width = width;
@@ -6635,10 +8086,12 @@
 
       if (entry) {
         entry.lastPlayedAt = now;
+        entry.sampleId = artwork.id;
       } else {
         entry = {
           id: `img_${now}_${Math.random().toString(36).slice(2, 8)}`,
           hash,
+          sampleId: artwork.id,
           name: `${artwork.name}（サンプル）`,
           isSample: true,
           dataUrl,
@@ -6708,7 +8161,7 @@
       const sortedSaved = [...userSavedImages].sort((a, b) => (a.id || '').localeCompare(b.id || ''));
       savedImage = sortedSaved[Math.floor(rand() * sortedSaved.length)] || sortedSaved[0];
     } else {
-      const pool = SAMPLE_ARTWORKS.filter((a) => !a.requiresAllAchievements || isAllAchievementsUnlocked());
+      const pool = SAMPLE_ARTWORKS.filter((a) => isSampleArtworkUnlocked(a));
       artwork = pool[Math.floor(rand() * pool.length)] || SAMPLE_ARTWORKS[0];
     }
 
@@ -6842,32 +8295,55 @@
   function initSampleGallery() {
     if (!sampleGrid) return;
     sampleGrid.innerHTML = '';
-    const isMaster = isAllAchievementsUnlocked();
+    let unlockedCount = 0;
+
     for (const art of SAMPLE_ARTWORKS) {
-      const isLocked = Boolean(art.requiresAllAchievements && !isMaster);
+      const isUnlocked = isSampleArtworkUnlocked(art);
+      if (isUnlocked) unlockedCount++;
+      const isCleared = isUnlocked && isSampleArtworkCleared(art);
+      const unlockLabel = getSampleUnlockLabel(art);
+
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `sample-card${art.requiresAllAchievements ? ' is-special' : ''}${isLocked ? ' is-locked' : ''}`;
-      btn.disabled = isLocked;
-      btn.title = isLocked
-        ? `全実績コンプリートで解放：${art.name}`
-        : `サンプル「${art.name}」でパズルを開始`;
+      btn.className = `sample-card${art.requiresAllAchievements ? ' is-special' : ''}${!isUnlocked ? ' is-locked' : ''}`;
+      btn.disabled = !isUnlocked;
+      btn.title = !isUnlocked
+        ? `${unlockLabel} で解放：${art.name}`
+        : `和風画廊「${art.name}」でパズルを開始`;
 
       const thumb = document.createElement('img');
       thumb.className = 'sample-thumb';
       thumb.src = generateSampleArtworkDataUrl(art, 240, 180);
       thumb.alt = art.name;
+      btn.appendChild(thumb);
+
+      if (isCleared) {
+        const clearedBadge = document.createElement('span');
+        clearedBadge.className = 'sample-cleared-badge';
+        clearedBadge.textContent = '★ 済';
+        btn.appendChild(clearedBadge);
+      }
 
       const label = document.createElement('span');
       label.className = 'sample-name';
-      label.textContent = isLocked ? `🔒 ${art.name}` : art.requiresAllAchievements ? `✦ ${art.name}` : art.name;
-
-      btn.appendChild(thumb);
+      label.textContent = !isUnlocked ? `🔒 ${art.name}` : art.requiresAllAchievements ? `✦ ${art.name}` : art.name;
       btn.appendChild(label);
-      if (!isLocked) {
+
+      if (!isUnlocked && unlockLabel) {
+        const req = document.createElement('span');
+        req.className = 'sample-req-label';
+        req.textContent = unlockLabel;
+        btn.appendChild(req);
+      }
+
+      if (isUnlocked) {
         btn.addEventListener('click', () => loadSampleArtwork(art));
       }
       sampleGrid.appendChild(btn);
+    }
+
+    if (sampleGalleryCount) {
+      sampleGalleryCount.textContent = `${unlockedCount} / ${SAMPLE_ARTWORKS.length} 解放`;
     }
   }
 
@@ -7131,6 +8607,20 @@
   // =========================================================================
   // イベントリスナー登録
   // =========================================================================
+  if (brandHomeBtn) {
+    const returnToTitle = () => {
+      setMobileMenuOpen(false);
+      openTitleScreenFromApp();
+    };
+    brandHomeBtn.addEventListener('click', returnToTitle);
+    brandHomeBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        returnToTitle();
+      }
+    });
+  }
+
   selectImageBtn.addEventListener('click', () => imageInput.click());
   emptySelectBtn.addEventListener('click', () => imageInput.click());
   mobileMenuBtn.addEventListener('click', () => {
@@ -7226,6 +8716,39 @@
     state.profile.goldSnapEffect = goldSnapToggle.checked;
     savePlayerProfile();
   });
+  if (paperTextureToggle) {
+    paperTextureToggle.addEventListener('change', () => {
+      state.paperTexture = paperTextureToggle.checked;
+      saveUserPreferences();
+      rerenderAllPiecesOffscreen();
+    });
+  }
+  if (hapticsToggle) {
+    hapticsToggle.addEventListener('change', () => {
+      state.hapticsEnabled = hapticsToggle.checked;
+      saveUserPreferences();
+      if (state.hapticsEnabled) triggerHaptic(12);
+    });
+  }
+  const onAmbientTypeChange = (val) => {
+    ensureAudioContext();
+    switchAmbientType(val);
+  };
+  const onAmbientVolumeInput = (val) => {
+    state.ambientVolume = Math.max(0, Math.min(1, Number(val) / 100));
+    syncAmbientUi();
+    saveUserPreferences();
+    if (state.ambient.isPlaying) {
+      updateAmbientGain(0.08);
+    } else if (state.ambientType !== 'off' && state.ambientVolume > 0) {
+      ensureAudioContext();
+      startAmbient();
+    }
+  };
+  if (ambientSelect) ambientSelect.addEventListener('change', () => onAmbientTypeChange(ambientSelect.value));
+  if (settingsAmbientSelect) settingsAmbientSelect.addEventListener('change', () => onAmbientTypeChange(settingsAmbientSelect.value));
+  if (ambientVolume) ambientVolume.addEventListener('input', () => onAmbientVolumeInput(ambientVolume.value));
+  if (settingsAmbientVolume) settingsAmbientVolume.addEventListener('input', () => onAmbientVolumeInput(settingsAmbientVolume.value));
   snapSoundSelect.addEventListener('change', () => {
     state.profile.snapSound = snapSoundSelect.value;
     savePlayerProfile();
@@ -7396,6 +8919,35 @@
       createPuzzle();
     }
   });
+
+  if (freeModeToggle) {
+    freeModeToggle.addEventListener('change', () => {
+      state.freeMode = freeModeToggle.checked;
+      syncGuideUi();
+      saveUserPreferences();
+      updateDifficultyBadge(rowsInput.value, colsInput.value);
+      if (state.image && !state.isCleared && state.pieces.length > 0) {
+        state.activeDaily = null;
+        createPuzzle();
+      }
+    });
+  }
+
+  if (boxSelectBtn) {
+    boxSelectBtn.addEventListener('click', () => {
+      setBoxSelectMode(!state.boxSelectMode);
+      if (!state.boxSelectMode && state.multiSelectedIds.size > 0) {
+        state.multiSelectedIds.clear();
+        requestRender();
+      }
+    });
+  }
+
+  if (panLockBtn) {
+    panLockBtn.addEventListener('click', () => {
+      setPanLockMode(!state.panLockMode);
+    });
+  }
 
   if (undoBtn) {
     undoBtn.addEventListener('click', () => {
@@ -7787,6 +9339,10 @@
         closeGallery();
       } else if (!achievementsOverlay.classList.contains('hidden')) {
         closeAchievements();
+      } else if (state.multiSelectedIds.size > 0 || state.boxSelectMode) {
+        state.multiSelectedIds.clear();
+        setBoxSelectMode(false);
+        requestRender();
       }
       return;
     }
@@ -7898,7 +9454,7 @@
     }
   });
 
-  // ブラウザの自動再生制限に合わせ、最初のユーザー操作でBGMを開始
+  // ブラウザの自動再生制限に合わせ、最初のユーザー操作でBGM・環境音を開始
   function handleFirstGesture(event) {
     if (event.target && event.target.closest && event.target.closest('.bgm-toggle-label')) {
       return;
@@ -7906,21 +9462,28 @@
     if (state.bgmEnabled && !state.bgm.isPlaying) {
       startBgm();
     }
+    if (state.ambientType && state.ambientType !== 'off' && !state.ambient.isPlaying) {
+      startAmbient();
+    }
   }
 
   window.addEventListener('pointerdown', handleFirstGesture);
   window.addEventListener('keydown', handleFirstGesture);
   window.addEventListener('drop', handleFirstGesture);
 
-  // タブが非表示の間はBGMを一時停止＆途中経過を自動保存し、復帰時に再開
+  // タブが非表示の間はBGM・環境音を一時停止＆途中経過を自動保存し、復帰時に再開
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       saveActiveSessionNow();
       if (state.bgm.isPlaying) {
         stopBgm(0.15);
       }
-    } else if (state.bgmEnabled && state.audioCtx) {
-      startBgm();
+      if (state.ambient.isPlaying) {
+        stopAmbient(0.15);
+      }
+    } else if (state.audioCtx) {
+      if (state.bgmEnabled) startBgm();
+      if (state.ambientType && state.ambientType !== 'off') startAmbient();
     }
   });
 
@@ -8003,13 +9566,43 @@
   // =========================================================================
   // 起動時スプラッシュ演出（Created by Uruu → Gemini → タイトル画面 → 本編）
   // =========================================================================
-  function showTitleScreen() {
+  let titleActiveCleanup = null;
+
+  function updateTitleOverlayExtras(fromApp = false) {
+    if (titlePromptText) {
+      if (fromApp && state.image && !state.isCleared) {
+        titlePromptText.textContent = 'クリック / タップでパズルへ戻る';
+      } else {
+        titlePromptText.textContent = 'クリック / タップしてはじめる';
+      }
+    }
+    updateResumeButtonUi();
+  }
+
+  function openTitleScreenFromApp() {
     if (!titleOverlay) return;
+    if (state.image && !state.isCleared && !state.isPaused && state.timer.intervalId !== null) {
+      saveActiveSessionNow();
+      stopTimer();
+      state.titlePausedTimer = true;
+    } else {
+      state.titlePausedTimer = false;
+    }
+    showTitleScreen(true);
+  }
+
+  function showTitleScreen(fromApp = false) {
+    if (!titleOverlay) return;
+    if (titleActiveCleanup) {
+      titleActiveCleanup();
+      titleActiveCleanup = null;
+    }
 
     let canDismiss = false;
     let dismissed = false;
 
-    titleOverlay.classList.remove('hidden', 'is-fading-out');
+    updateTitleOverlayExtras(fromApp);
+    titleOverlay.classList.remove('hidden', 'is-fading-out', 'is-active');
     requestAnimationFrame(() => {
       titleOverlay.classList.add('is-active');
     });
@@ -8017,33 +9610,75 @@
     // スプラッシュスキップ直後の誤爆（クリックスルー）を防ぐ待機時間
     const readyTimerId = setTimeout(() => {
       canDismiss = true;
-    }, 320);
+    }, fromApp ? 180 : 320);
 
-    const dismissTitle = (e) => {
-      if (!canDismiss || dismissed) return;
-      if (e && e.type === 'pointerdown') {
-        e.preventDefault();
-      }
-      dismissed = true;
+    const cleanup = () => {
       clearTimeout(readyTimerId);
-      titleOverlay.removeEventListener('pointerdown', dismissTitle);
-      titleOverlay.removeEventListener('click', dismissTitle);
+      titleOverlay.removeEventListener('pointerdown', onTitleDismiss);
+      titleOverlay.removeEventListener('click', onTitleDismiss);
       window.removeEventListener('keydown', onTitleKeyDown);
+      if (titleResumeBtn) {
+        titleResumeBtn.removeEventListener('pointerdown', onTitleResumePointer);
+        titleResumeBtn.removeEventListener('click', onTitleResumeClick);
+      }
+    };
+    titleActiveCleanup = cleanup;
+
+    const closeOverlay = (afterClose = null) => {
+      if (dismissed) return;
+      dismissed = true;
+      cleanup();
+      titleActiveCleanup = null;
 
       titleOverlay.classList.add('is-fading-out');
       setTimeout(() => {
         titleOverlay.classList.add('hidden');
+        if (state.titlePausedTimer) {
+          state.titlePausedTimer = false;
+          if (state.image && !state.isCleared && !state.isPaused) {
+            startTimer(state.timer.elapsedSec);
+          }
+        }
+        if (afterClose) afterClose();
       }, 580);
+    };
+
+    const onTitleDismiss = (e) => {
+      if (e && e.target && titleResumeBtn && e.target.closest && e.target.closest('#titleResumeBtn')) {
+        return;
+      }
+      if (!canDismiss || dismissed) return;
+      if (e && e.type === 'pointerdown') {
+        e.preventDefault();
+      }
+      closeOverlay();
     };
 
     const onTitleKeyDown = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      dismissTitle(e);
+      onTitleDismiss(e);
     };
 
-    titleOverlay.addEventListener('pointerdown', dismissTitle);
-    titleOverlay.addEventListener('click', dismissTitle);
+    const onTitleResumePointer = (e) => {
+      e.stopPropagation();
+    };
+
+    const onTitleResumeClick = (e) => {
+      e.stopPropagation();
+      if (!canDismiss || dismissed) return;
+      ensureAudioContext();
+      closeOverlay(() => {
+        resumeSavedSession();
+      });
+    };
+
+    titleOverlay.addEventListener('pointerdown', onTitleDismiss);
+    titleOverlay.addEventListener('click', onTitleDismiss);
     window.addEventListener('keydown', onTitleKeyDown);
+    if (titleResumeBtn) {
+      titleResumeBtn.addEventListener('pointerdown', onTitleResumePointer);
+      titleResumeBtn.addEventListener('click', onTitleResumeClick);
+    }
   }
 
   function runSplashSequence() {
