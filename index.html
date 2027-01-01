@@ -44,6 +44,20 @@
     <p class="splash-skip-hint">Click or press any key to skip</p>
   </div>
 
+  <!-- タイトル画面 -->
+  <div class="title-overlay" id="titleOverlay" role="button" tabindex="0" aria-label="ツギノマ タイトル画面（クリックまたはタップで本編へ）">
+    <picture class="title-art">
+      <source media="(orientation: portrait)" srcset="TuginoMA_h.png">
+      <img src="TuginoMA.png" alt="ツギノマ" class="title-art-img" draggable="false">
+    </picture>
+    <div class="title-vignette" aria-hidden="true"></div>
+    <div class="title-prompt-wrap" aria-hidden="true">
+      <span class="title-prompt-line"></span>
+      <p class="title-prompt-text">クリック / タップしてはじめる</p>
+      <span class="title-prompt-line"></span>
+    </div>
+  </div>
+
   <div class="app-container">
     <!-- 上部コントロールパネル -->
     <header class="control-panel" id="controlPanel">

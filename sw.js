@@ -1,10 +1,12 @@
-const CACHE_NAME = 'tuginoma-v3';
+const CACHE_NAME = 'tuginoma-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './TuginoMA.css?v=20270101',
   './TuginoMA.js?v=20270101',
   './uruu_logo.png',
+  './TuginoMA.png',
+  './TuginoMA_h.png',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

@@ -187,6 +187,7 @@
   const splashOverlay = document.getElementById('splashOverlay');
   const splashSceneCreator = document.getElementById('splashSceneCreator');
   const splashSceneGemini = document.getElementById('splashSceneGemini');
+  const titleOverlay = document.getElementById('titleOverlay');
   const zoomControls = document.getElementById('zoomControls');
   const zoomOutBtn = document.getElementById('zoomOutBtn');
   const zoomResetBtn = document.getElementById('zoomResetBtn');
@@ -8000,10 +8001,56 @@
   });
 
   // =========================================================================
-  // 起動時スプラッシュ演出（Created by Uruu → Gemini → ゲーム画面）
+  // 起動時スプラッシュ演出（Created by Uruu → Gemini → タイトル画面 → 本編）
   // =========================================================================
+  function showTitleScreen() {
+    if (!titleOverlay) return;
+
+    let canDismiss = false;
+    let dismissed = false;
+
+    titleOverlay.classList.remove('hidden', 'is-fading-out');
+    requestAnimationFrame(() => {
+      titleOverlay.classList.add('is-active');
+    });
+
+    // スプラッシュスキップ直後の誤爆（クリックスルー）を防ぐ待機時間
+    const readyTimerId = setTimeout(() => {
+      canDismiss = true;
+    }, 320);
+
+    const dismissTitle = (e) => {
+      if (!canDismiss || dismissed) return;
+      if (e && e.type === 'pointerdown') {
+        e.preventDefault();
+      }
+      dismissed = true;
+      clearTimeout(readyTimerId);
+      titleOverlay.removeEventListener('pointerdown', dismissTitle);
+      titleOverlay.removeEventListener('click', dismissTitle);
+      window.removeEventListener('keydown', onTitleKeyDown);
+
+      titleOverlay.classList.add('is-fading-out');
+      setTimeout(() => {
+        titleOverlay.classList.add('hidden');
+      }, 580);
+    };
+
+    const onTitleKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      dismissTitle(e);
+    };
+
+    titleOverlay.addEventListener('pointerdown', dismissTitle);
+    titleOverlay.addEventListener('click', dismissTitle);
+    window.addEventListener('keydown', onTitleKeyDown);
+  }
+
   function runSplashSequence() {
-    if (!splashOverlay || !splashSceneCreator || !splashSceneGemini) return;
+    if (!splashOverlay || !splashSceneCreator || !splashSceneGemini) {
+      showTitleScreen();
+      return;
+    }
 
     const scenes = [splashSceneCreator, splashSceneGemini];
     const timers = [];
@@ -8015,14 +8062,18 @@
       return id;
     };
 
-    const finishSplash = () => {
+    const finishSplash = (e) => {
       if (finished) return;
+      if (e && e.type === 'pointerdown') {
+        e.preventDefault();
+      }
       finished = true;
       for (const id of timers) clearTimeout(id);
       splashOverlay.removeEventListener('pointerdown', finishSplash);
       splashOverlay.removeEventListener('click', finishSplash);
       window.removeEventListener('keydown', onSplashKeyDown);
 
+      showTitleScreen();
       splashOverlay.classList.add('is-fading-out');
       setTimeout(() => {
         splashOverlay.classList.add('hidden');
@@ -8031,14 +8082,14 @@
 
     const onSplashKeyDown = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      finishSplash();
+      finishSplash(e);
     };
 
     splashOverlay.addEventListener('pointerdown', finishSplash);
     splashOverlay.addEventListener('click', finishSplash);
     window.addEventListener('keydown', onSplashKeyDown);
 
-    // シーン1: Created by Uruu -> シーン2: Gemini -> フェードアウト遷移
+    // シーン1: Created by Uruu -> シーン2: Gemini -> タイトル画面へ遷移
     const showDuration = 1650;
     const leaveDuration = 500;
     const gapDuration = 180;
@@ -8063,7 +8114,7 @@
       }
     });
 
-    schedule(finishSplash, offset + 80);
+    schedule(() => finishSplash(), offset + 80);
   }
 
   // 初期化
